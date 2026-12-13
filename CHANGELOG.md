@@ -2,6 +2,19 @@
 
 Changes people who use Miolo will notice, newest first.
 
+## 0.1.59
+
+- **Bots keep their drafts apart.** What a bot makes on the way (attempts, downloads, temporary files) now
+  goes in its drafts, apart from its results. Settings, Storage lists each bot under its space with its
+  drafts; clean them there, in the space's settings or on the bot's Files page, after a check that shows
+  what goes and what stays. A bot can also clean, once a day, drafts nothing has touched for 30 days
+  (off by default).
+- **A notice when a bot gets heavy.** Each time a bot's drafts grow by another GB, Miolo tells you once,
+  on the computer and on the phone.
+- **Tool downloads are shared.** Bots that install Python or Node packages share one download cache
+  instead of each keeping its own copy; Storage shows it with a Clear button. Copies of your Miolo leave
+  drafts and that cache out.
+
 ## 0.1.58
 
 - **A new chat for each workflow run.** A bot box in a workflow can work in "New chat each run": every run
