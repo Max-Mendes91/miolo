@@ -52,6 +52,7 @@ export function workflowNewNode(kind: Exclude<ContractsTypes.WorkflowNodeKind, '
       instanceId: null,
       botId: null,
       task: '',
+      chat: 'main',
     };
   }
 

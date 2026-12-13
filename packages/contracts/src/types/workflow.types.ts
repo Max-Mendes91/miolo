@@ -32,6 +32,7 @@ export const workflowNode = z.discriminatedUnion('kind', [
     instanceId: z.string().nullable(),
     botId: z.string().nullable(),
     task: z.string().max(8_000),
+    chat: z.enum(['main', 'new']).default('main'),
   }),
   z.object({
     ...workflowPlace,
@@ -142,6 +143,7 @@ export const workflowRun = z.object({
   steps: z.array(workflowStep),
   rounds: z.record(z.string(), z.number().int()).catch({}),
   notes: z.record(z.string(), z.string()).catch({}),
+  conversations: z.record(z.string(), z.number().int()).catch({}),
 });
 
 export const workflowRunList = z.array(workflowRun);

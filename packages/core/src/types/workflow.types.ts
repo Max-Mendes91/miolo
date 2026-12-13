@@ -13,9 +13,16 @@ export interface WorkflowDecideParams {
   text: string;
 }
 
+export interface WorkflowNewConversationParams {
+  instanceId: string;
+  botId: string;
+  name: string;
+}
+
 export interface WorkflowServiceParams {
   dataDir: string;
   ask: (params: BotWorkflowAskParams) => Promise<BotWorkflowAnswer>;
+  newConversation: (params: WorkflowNewConversationParams) => Promise<number>;
   botName: (target: ContractsTypes.BotTarget) => string | null;
   decide: (params: WorkflowDecideParams) => Promise<boolean>;
   defaultModel: () => WorkflowDecideParams['model'] | null;
@@ -74,6 +81,7 @@ const workflowToolStep = z.discriminatedUnion('kind', [
     kind: z.literal('bot'),
     ...workflowToolBot,
     task: z.string().trim().min(1).max(8_000).describe('What the bot does; it also gets what happened before it'),
+    chat: z.enum(['main', 'new']).default('main').describe('main: the bot\'s Main chat; new: a new conversation each run, named after the workflow'),
   }),
   z.object({ kind: z.literal('condition'), rule: z.string().trim().min(1).max(2_000).describe('Go on only when this is true of what happened so far') }),
   z.object({ kind: z.literal('approval'), question: z.string().trim().min(1).max(1_000).describe('Asks the owner before going on') }),

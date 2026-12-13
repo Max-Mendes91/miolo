@@ -10,7 +10,7 @@ import { chatSecretFind } from './chat-secret.utils';
 import { ChatVoice } from './chat-voice';
 import styles from './chat.module.css';
 import { chatImageFit, chatPlaceholder, chatSuggestions, chatTypedCommand } from './chat.utils';
-import type { ChatComposerHandle, ChatSecretSave, ChatSuggestion } from '../../types/chat.types';
+import type * as ChatTypes from '../../types/chat.types';
 import type { BotAttachmentUpload, BotChat, BotCommand } from '@miolo/contracts';
 import type { Ref } from 'react';
 
@@ -30,24 +30,24 @@ interface ChatComposerProps {
   isCompact?: boolean;
   isCompacting?: boolean;
   draftKey: string;
-  ref?: Ref<ChatComposerHandle>;
+  ref?: Ref<ChatTypes.ChatComposerHandle>;
   lastSent: string | null;
-  bots?: string[];
-  skills?: string[];
+  mentions?: ChatTypes.ChatMentions;
   onCommand?: (command: BotCommand, note: string) => void;
   context?: BotChat['context'];
   onSend: (text: string, attachments: BotAttachmentUpload[]) => Promise<boolean>;
-  onSecret: (secret: ChatSecretSave) => Promise<boolean>;
+  onSecret: (secret: ChatTypes.ChatSecretSave) => Promise<boolean>;
   onStop: () => void;
 }
 
 export function ChatComposer(props: ChatComposerProps) {
-  const { isBusy, isOff, isCompact = false, isCompacting = false, draftKey, ref, lastSent, bots = [], skills = [] } = props;
+  const { isBusy, isOff, isCompact = false, isCompacting = false, draftKey, ref, lastSent, mentions } = props;
   const { onSend, onSecret, onStop, onCommand, context = null } = props;
   const [draft, setDraft] = useState(() => localStorage.getItem(`${CHAT_DRAFT_PREFIX}${draftKey}`) ?? '');
 
   const keepDraft = (value: string) => {
     setDraft(value);
+    mentions?.watch(value);
 
     if (value && chatSecretFind(value).length === 0) {
       localStorage.setItem(`${CHAT_DRAFT_PREFIX}${draftKey}`, value);
@@ -64,11 +64,11 @@ export function ChatComposer(props: ChatComposerProps) {
   const reduced = useReducedMotion();
   const canSend = !isOff && !isCompacting && (draft.trim().length > 0 || attachments.length > 0);
   const isStop = isBusy && !canSend;
-  const suggestions = chatSuggestions(draft, bots, skills);
+  const suggestions = mentions ? chatSuggestions(draft, mentions.lists) : [];
   const [confirming, setConfirming] = useState<string | null>(null);
   const [caught, setCaught] = useState<string[]>([]);
 
-  const pick = (suggestion: ChatSuggestion) => {
+  const pick = (suggestion: ChatTypes.ChatSuggestion) => {
     if (!suggestion.command) {
       keepDraft(suggestion.insert);
       field.current?.focus();

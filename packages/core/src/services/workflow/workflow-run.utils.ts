@@ -1,7 +1,7 @@
 import { WORKFLOW_ROUNDS_MAX } from '@miolo/contracts';
 import { Errors, errorsReason } from '@miolo/errors';
 import { match } from 'ts-pattern';
-import { WORKFLOW_ENDED_KEPT, WORKFLOW_TEST_NOTE } from './workflow.constants';
+import { WORKFLOW_CHAT_NAME_MAX, WORKFLOW_ENDED_KEPT, WORKFLOW_TEST_NOTE } from './workflow.constants';
 import { workflowBackEdges, workflowDownstream, workflowForward, workflowRunSave } from './workflow.utils';
 import type * as WorkflowTypes from '../../types/workflow.types';
 import type * as ContractsTypes from '@miolo/contracts';
@@ -58,6 +58,41 @@ function workflowRunPersist(walk: WorkflowTypes.WorkflowWalk) {
   workflowRunSave(walk.deps, walk.active.run);
 }
 
+function workflowRunChatName(name: string, at: number): string {
+  const parts = new Map(new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(at).map((part) => [part.type, part.value]));
+
+  const when = `${parts.get('day')} ${parts.get('month')} ${parts.get('hour')}:${parts.get('minute')}`;
+
+  return `${name.slice(0, WORKFLOW_CHAT_NAME_MAX - when.length - 3).trim()} · ${when}`;
+}
+
+async function workflowRunConversation(
+  walk: WorkflowTypes.WorkflowWalk,
+  node: ContractsTypes.WorkflowBotNode,
+  target: WorkflowTypes.WorkflowNewConversationParams,
+): Promise<number | undefined> {
+  const { run } = walk.active;
+  const key = `${target.instanceId}/${target.botId}`;
+  const opened = new Map(Object.entries(run.conversations)).get(key);
+
+  if (opened !== undefined || node.kind !== 'bot' || node.chat !== 'new') {
+    return opened;
+  }
+
+  const conversationId = await walk.deps.newConversation(target);
+
+  run.conversations[key] = conversationId;
+  workflowRunPersist(walk);
+
+  return conversationId;
+}
+
 async function workflowRunAskBot(
   walk: WorkflowTypes.WorkflowWalk,
   node: ContractsTypes.WorkflowBotNode,
@@ -69,9 +104,16 @@ async function workflowRunAskBot(
     return { status: 'failed', output: null, error: 'Pick a bot for this box.' };
   }
 
+  const conversationId = await workflowRunConversation(walk, node, {
+    instanceId,
+    botId,
+    name: workflowRunChatName(walk.workflow.name, Date.now()),
+  });
+
   const answer = await walk.deps.ask({
     instanceId,
     botId,
+    conversationId,
     workflowName: walk.workflow.name,
     task: walk.active.isTest ? `${WORKFLOW_TEST_NOTE}\n\n${task}` : task,
     inputs: workflowRunInputs(walk, node.id),

@@ -15,6 +15,7 @@ function workflowToolNode(step: WorkflowTypes.WorkflowToolStep, index: number): 
       instanceId: step.spaceId,
       botId: step.botId,
       task: step.task,
+      chat: step.chat,
     };
   }
 
@@ -117,6 +118,7 @@ export function workflowToolSummary(workflow: ContractsTypes.Workflow) {
           spaceId: node.instanceId,
           botId: node.botId,
           task: node.task,
+          chat: node.chat,
         };
       }
 

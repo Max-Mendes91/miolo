@@ -22,6 +22,7 @@ import { ChatBotsContext } from './chat-bots-context';
 import { ChatComposer } from './chat-composer';
 import { ChatEmpty } from './chat-empty';
 import { ChatMemory } from './chat-memory';
+import { chatMentionNotes } from './chat-mention.utils';
 import { ChatNotice } from './chat-notice';
 import { ChatPins } from './chat-pins';
 import { ChatQueue } from './chat-queue';
@@ -40,7 +41,7 @@ import { ChatUndo } from './chat-undo';
 import { ChatWaits } from './chat-waits';
 import { ChatWriting } from './chat-writing';
 import styles from './chat.module.css';
-import { chatBotStyle, chatDraftKey, chatLastSent, chatMemoryAt, chatMentionNotes, chatPanesUsed, chatRevealTarget, chatTalksAsked, chatTalksPlaced, chatThreadRef } from './chat.utils';
+import { chatBotStyle, chatDraftKey, chatLastSent, chatMemoryAt, chatPanesUsed, chatRevealTarget, chatTalksAsked, chatTalksPlaced, chatThreadRef } from './chat.utils';
 import type * as ChatTypes from '../../types/chat.types';
 import type { ArtifactSummary, BotSettingPage, BotSummary } from '@miolo/contracts';
 
@@ -69,10 +70,10 @@ export function ChatRoot({
   const opened = useRef<{ conversationId: number | undefined; ids: Set<string> } | null>(null);
   const composer = useRef<ChatTypes.ChatComposerHandle>(null);
 
-  const mentions = useChatMentions(instanceId, bot.id);
   const directory = useBotDirectory();
   const talks = useBotTalks();
   const tabs = useBotConversations(instanceId, bot.id);
+  const mentions = useChatMentions(instanceId, bot.id, tabs.conversations);
   const threads = useBotThreads(instanceId, bot.id);
   const conversationsPick = useBotConversationsPick();
 
@@ -357,7 +358,6 @@ export function ChatRoot({
             onQueue={(submissionId, action) => void queue(submissionId, action)}
           />
           <ChatComposer
-            bots={mentions.bots}
             context={limit ? null : chat?.context}
             draftKey={chatDraftKey(instanceId, bot.id, conversationId)}
             isBusy={isBusy}
@@ -365,15 +365,15 @@ export function ChatRoot({
             isCompacting={chat?.compacting ?? false}
             isOff={!bot.on}
             lastSent={chatLastSent(chat)}
+            mentions={mentions}
             ref={composer}
-            skills={mentions.skills}
             onCommand={(name, note) => void command(name, note)}
             onSecret={saveSecret}
             onSend={async (text, attachments) => {
               stopReading();
               toLatest();
 
-              return send(text, attachments, chatMentionNotes(text, mentions.bots, mentions.skills));
+              return send(text, attachments, chatMentionNotes(text, mentions.lists));
             }}
             onStop={() => void stop()}
           />

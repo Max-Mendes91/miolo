@@ -3,6 +3,7 @@ import { COLOR_BY_ID } from '@miolo/ui';
 import { rpc } from '../../services/rpc/rpc.client';
 import { artifactToolOutput } from '../../types/artifact.types';
 import { chatBrowserOpenInput, chatBrowserOpenOutput, chatTalkToolInput } from '../../types/chat.types';
+import { chatMentionSuggestions } from './chat-mention.utils';
 import type * as ChatTypes from '../../types/chat.types';
 import type * as ContractsTypes from '@miolo/contracts';
 import type { BotFaceMood } from '@miolo/ui';
@@ -180,7 +181,7 @@ export function chatPlaceholder(isOff: boolean, isCompacting: boolean): string {
   return isCompacting ? 'Summarising earlier messages, one moment…' : 'Message';
 }
 
-export function chatSuggestions(draft: string, bots: string[], skills: string[]): ChatTypes.ChatSuggestion[] {
+export function chatSuggestions(draft: string, lists: ChatTypes.ChatMentionLists): ChatTypes.ChatSuggestion[] {
   const token = /(?:^|\s)([/@$][^\s]*)$/u.exec(draft)?.[1] ?? '';
   const typed = token.slice(1).toLowerCase();
 
@@ -191,25 +192,16 @@ export function chatSuggestions(draft: string, bots: string[], skills: string[])
   }
 
   if (token.startsWith('@')) {
-    return bots.filter((name) => name.toLowerCase().startsWith(typed)).slice(0, CHAT_SUGGESTIONS_MAX).map((name) => ({
-      key: name, label: `@${name}`, note: 'Ask this bot', insert: `${draft.slice(0, -token.length)}@${name} `, command: null,
-    }));
+    return chatMentionSuggestions(draft, token, lists);
   }
 
   if (token.startsWith('$')) {
-    return skills.filter((name) => name.toLowerCase().startsWith(typed)).slice(0, CHAT_SUGGESTIONS_MAX).map((name) => ({
+    return lists.skills.filter((name) => name.toLowerCase().startsWith(typed)).slice(0, CHAT_SUGGESTIONS_MAX).map((name) => ({
       key: name, label: `$${name}`, note: 'Use this skill', insert: `${draft.slice(0, -token.length)}$${name} `, command: null,
     }));
   }
 
   return [];
-}
-
-export function chatMentionNotes(text: string, bots: string[], skills: string[]): string {
-  const asked = bots.filter((name) => text.includes(`@${name}`)).map((name) => `(The owner mentions @${name}: ask that bot with bot_ask.)`);
-  const used = skills.filter((name) => text.includes(`$${name}`)).map((name) => `(Use the skill "${name}".)`);
-
-  return [...asked, ...used].join('\n');
 }
 
 export function chatMemoryAt(messages: ContractsTypes.BotMessage[], chat: ContractsTypes.BotChat | null): Map<number, ContractsTypes.BotChat['memoryNotes']> {
