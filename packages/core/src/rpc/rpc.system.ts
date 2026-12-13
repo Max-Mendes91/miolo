@@ -19,6 +19,7 @@ export const system = {
   info: authedRouter.system.info.handler(async ({ context }) => context.system.queries.info()),
   ping: authedRouter.system.ping.handler(() => undefined),
   storage: authedRouter.system.storage.handler(async ({ context, input }) => context.system.queries.storage(input)),
+  cacheClear: authedRouter.system.cacheClear.handler(async ({ context }) => context.system.actions.cacheClear()),
   openFolder: authedRouter.system.openFolder.handler(({ context }) => {
     context.system.actions.openFolder();
   }),

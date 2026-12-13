@@ -3,19 +3,25 @@ import { rpc } from '../../services/rpc/rpc.client';
 import { mediaSize } from '../media/media.utils';
 import { panelBotFilesWhen } from './panel-bot-files.utils';
 import styles from './panel-bot-page.module.css';
-import type { BotStorage } from '@miolo/contracts';
+import { PanelDraftsClean } from './panel-drafts-clean';
+import { PanelDraftsInfo } from './panel-drafts-info';
+import type { BotSettings, BotStorage } from '@miolo/contracts';
 
 const PANEL_FILES_SORTS = ['Newest', 'Largest'] as const;
 
 interface PanelBotFilesProps {
   instanceId: string;
   botId: string;
+  draft: BotSettings;
+  onChange: (change: Partial<BotSettings>) => void;
 }
 
-export function PanelBotFiles({ instanceId, botId }: PanelBotFilesProps) {
+export function PanelBotFiles({ instanceId, botId, draft, onChange }: PanelBotFilesProps) {
   const [storage, setStorage] = useState<BotStorage | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [sort, setSort] = useState<(typeof PANEL_FILES_SORTS)[number]>('Newest');
+  const [freed, setFreed] = useState<number | null>(null);
+  const [measuredAt, setMeasuredAt] = useState(0);
 
   useEffect(() => {
     const live = { on: true };
@@ -37,11 +43,15 @@ export function PanelBotFiles({ instanceId, botId }: PanelBotFilesProps) {
     return () => {
       live.on = false;
     };
-  }, [instanceId, botId]);
+  }, [instanceId, botId, measuredAt]);
 
   const parts = storage ? [
     { label: 'Chat history', note: 'Messages and tool results', size: storage.chatHistory },
-    { label: 'Attachments', note: 'Files you sent and files it wrote', size: storage.attachments },
+    { label: 'Results', note: 'What it made for you', size: storage.results },
+    { label: 'Drafts', note: 'Attempts, downloads and temporary files', size: storage.drafts },
+    { label: 'Tools', note: 'Programs and skills it installed', size: storage.tools },
+    { label: 'Attachments', note: 'Files you sent in the chat', size: storage.attachments },
+    { label: 'Other files', note: 'Everything else in its folder', size: storage.other },
     { label: 'Artifacts', note: 'Pages and boards it made in this space', size: storage.artifacts },
     { label: 'Memory', note: 'What it remembers about you', size: storage.memory },
   ] : [];
@@ -57,13 +67,42 @@ export function PanelBotFiles({ instanceId, botId }: PanelBotFilesProps) {
           {parts.map(({ label, note, size }) => (
             <div className={styles.row} key={label}>
               <span className={styles.rowText}>
-                <span className={styles.rowTitle}>{label}</span>
+                <span className={styles.rowTitle}>{label}{label === 'Drafts' ? <PanelDraftsInfo /> : null}</span>
                 <span className={styles.rowNote}>{note}</span>
               </span>
               <span className={styles.side}>{mediaSize(size)}</span>
+              {label === 'Drafts' ? (
+                <PanelDraftsClean
+                  botName={draft.name}
+                  size={size}
+                  target={{ instanceId, botId }}
+                  onCleaned={(bytes) => {
+                    setFreed(bytes);
+                    setMeasuredAt(Date.now());
+                  }}
+                />
+              ) : null}
             </div>
           ))}
+          {storage ? (
+            <label className={styles.row}>
+              <span className={styles.rowText}>
+                <span className={styles.rowTitle}>Clean drafts on its own</span>
+                <span className={styles.rowNote}>Once a day, deletes drafts nothing has touched for 30 days</span>
+              </span>
+              <input
+                aria-checked={draft.draftsAutoClean}
+                aria-label="Clean drafts on its own"
+                checked={draft.draftsAutoClean}
+                className={styles.switch}
+                role="switch"
+                type="checkbox"
+                onChange={(event) => onChange({ draftsAutoClean: event.target.checked })}
+              />
+            </label>
+          ) : null}
         </div>
+        {freed === null ? null : <output className={styles.hint}>{mediaSize(freed)} freed.</output>}
       </section>
       {storage ? (
         <section>

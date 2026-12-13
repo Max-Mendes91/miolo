@@ -33,6 +33,8 @@ export const SERVICE_JUDGE_SECRETS = '_judge';
 
 export const SERVICE_TRASH_SWEEP_MS = 24 * 60 * 60 * 1000;
 
+export const SERVICE_DRAFTS_ROUND_MS = 24 * 60 * 60 * 1000;
+
 export const SERVICE_COPY_TICK_MS = 5 * 60 * 1000;
 
 export const SERVICE_CONNECTOR_IDS = 'connector-ids.json';
@@ -54,6 +56,7 @@ export const SERVICE_MCP_NOT_RUNNING = 'Miolo is not running on this computer. A
 export const SERVICE_MCP_NOT_FOUND = 'Not found: that bot does not accept outside agents, or the deliveryId expired. Call miolo_bots for the bots you can message.';
 
 export const SERVICE_PUSH_EVERY_MS = 5000;
+export const SERVICE_PUSH_DRAFTS_TAG = 'drafts:';
 
 export const SERVICE_PUSH_JOB_MS = 60_000;
 

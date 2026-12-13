@@ -8,6 +8,7 @@ export const SETTINGS_STORAGE_KINDS: { kind: SystemStorageKind; label: string; c
   { kind: 'artifacts', label: 'Artifacts', color: 'amber' },
   { kind: 'modules', label: 'Modules', color: 'grey' },
   { kind: 'memory', label: 'Memory', color: 'cream' },
+  { kind: 'tools', label: 'Tool downloads', color: 'turquoise' },
   { kind: 'other', label: 'Other', color: 'pink' },
 ];
 

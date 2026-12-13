@@ -96,10 +96,11 @@ export async function backgroundToolRecover(deps: BackgroundTypes.BackgroundDeps
     }).catch(() => undefined))));
 }
 
-export function backgroundToolDeps(key: string, dir: string, open: Pick<BotTypes.BotOpen, 'harness' | 'chats'>): BackgroundTypes.BackgroundDeps {
+export function backgroundToolDeps(key: string, dir: string, env: Record<string, string>, open: Pick<BotTypes.BotOpen, 'harness' | 'chats'>): BackgroundTypes.BackgroundDeps {
   return {
     key,
     dir,
+    env,
     harness: () => open.harness,
     conversation: async (conversationId) => {
       const chat = await open.chats.get(conversationId);
@@ -139,6 +140,7 @@ export function backgroundToolsExtension(deps: BackgroundTypes.BackgroundDeps) {
       backgroundStart(`${deps.key}/${id}`, {
         command,
         cwd: deps.dir,
+        env: deps.env,
         log,
         ms: minutes * 60_000,
         onEnd: (status, exitCode) => void backgroundToolEnd(deps, {

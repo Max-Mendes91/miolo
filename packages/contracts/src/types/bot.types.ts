@@ -120,6 +120,7 @@ export const botSummary = z.object({
   spaces: z.array(z.string()),
   managesSpaces: z.boolean(),
   alwaysNotify: z.boolean(),
+  heavyDrafts: z.number().int().nonnegative().nullable(),
   place: instancePlace.nullable(),
 });
 
@@ -505,6 +506,10 @@ export const botTrace = z.object({ steps: z.array(botTraceStep) });
 export const botStorage = z.object({
   chatHistory: z.number().int().nonnegative(),
   attachments: z.number().int().nonnegative(),
+  results: z.number().int().nonnegative(),
+  drafts: z.number().int().nonnegative(),
+  tools: z.number().int().nonnegative(),
+  other: z.number().int().nonnegative(),
   artifacts: z.number().int().nonnegative(),
   memory: z.number().int().nonnegative(),
   chats: z.array(z.object({
@@ -513,6 +518,8 @@ export const botStorage = z.object({
     at: z.number().nullable(),
   })),
 });
+
+export const botDrafts = z.object({ largest: z.array(z.object({ name: z.string(), size: z.number().int().nonnegative() })) });
 
 export const botSettings = z.object({
   on: z.boolean(),
@@ -546,6 +553,7 @@ export const botSettings = z.object({
   learns: z.boolean().default(true),
   compactAt: z.number().min(0.2).max(0.95).nullable().default(null),
   planFirst: z.boolean().default(false),
+  draftsAutoClean: z.boolean().default(false),
   alwaysNotify: z.boolean().default(false),
   skillLearning: z.enum(BOT_SKILL_LEARNING).default('ask'),
   outsideAgents: z.boolean().default(false),
@@ -589,6 +597,8 @@ export const botSettingsInput = botTarget.extend({
 export const botTurnInput = botTarget.extend({ on: z.boolean() });
 
 export type BotStorage = z.infer<typeof botStorage>;
+
+export type BotDrafts = z.infer<typeof botDrafts>;
 
 export type BotSecretSaveInput = z.infer<typeof botSecretSave>;
 

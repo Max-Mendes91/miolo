@@ -1,4 +1,4 @@
-import { SERVICE_PUSH_EVERY_MS, SERVICE_PUSH_JOB_MS } from './service.constants';
+import { SERVICE_PUSH_DRAFTS_TAG, SERVICE_PUSH_EVERY_MS, SERVICE_PUSH_JOB_MS } from './service.constants';
 import type { ServicePushNotice, ServicePushParams } from './types/service.types';
 
 function servicePushLink(instanceId: string, botId: string | null): string {
@@ -22,13 +22,14 @@ function servicePushNotice(title: string, body: string, url: string, tag: string
 }
 
 export function servicePush({ list, send }: ServicePushParams) {
-  const seen = { isFirst: true, asking: new Set<string>(), needing: new Set<string>(), busySince: new Map<string, number>() };
+  const seen = { isFirst: true, asking: new Set<string>(), needing: new Set<string>(), heavy: new Set<string>(), busySince: new Map<string, number>() };
 
   const servicePushRound = () => {
     const now = Date.now();
     const notices: ServicePushNotice[] = [];
     const asking = new Set<string>();
     const needing = new Set<string>();
+    const heavy = new Set<string>();
 
     for (const instance of list()) {
       if (instance.enabled && instance.state.level === 'needs-you') {
@@ -51,6 +52,16 @@ export function servicePush({ list, send }: ServicePushParams) {
           }
         }
 
+        if (bot.heavyDrafts !== null) {
+          const told = `${key}:${bot.heavyDrafts}`;
+
+          heavy.add(told);
+
+          if (!seen.heavy.has(told)) {
+            notices.push(servicePushNotice(`${bot.name} keeps ${(bot.heavyDrafts / 1024 ** 3).toFixed(1)} GB of drafts`, 'Clean them on a computer, in its settings under Files.', servicePushLink(instance.id, bot.id), `${SERVICE_PUSH_DRAFTS_TAG}${key}`, key));
+          }
+        }
+
         if (bot.busy && since === undefined) {
           seen.busySince.set(key, now);
         }
@@ -67,14 +78,12 @@ export function servicePush({ list, send }: ServicePushParams) {
 
     seen.asking = asking;
     seen.needing = needing;
+    seen.heavy = heavy;
 
-    if (seen.isFirst) {
-      seen.isFirst = false;
+    const isFirst = seen.isFirst;
 
-      return;
-    }
-
-    notices.forEach((notice) => void send(notice));
+    seen.isFirst = false;
+    notices.filter((notice) => !isFirst || notice.tag.startsWith(SERVICE_PUSH_DRAFTS_TAG)).forEach((notice) => void send(notice));
   };
 
   setInterval(servicePushRound, SERVICE_PUSH_EVERY_MS);

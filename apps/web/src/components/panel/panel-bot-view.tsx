@@ -120,7 +120,14 @@ export function PanelBotView({ view, instanceId, learning, botId, values, models
   }
 
   if (view === 'files') {
-    return <PanelBotFiles botId={botId} instanceId={instanceId} />;
+    return (
+      <PanelBotFiles
+        botId={botId}
+        draft={values}
+        instanceId={instanceId}
+        onChange={change}
+      />
+    );
   }
 
   if (view === 'usage') {

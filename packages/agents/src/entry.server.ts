@@ -12,8 +12,8 @@ export { ATTACHMENT_FOLDER, ATTACHMENT_RECORD } from './services/attachment/atta
 export { makeMemoryService } from './services/memory/memory.service';
 export type { MemoryService } from './services/memory/memory.service';
 export { memoryBotScope, memoryRead, memorySpaceScopeOf } from './services/memory/memory.utils';
-export { botStorageSum } from './services/bot/bot-storage.utils';
-export { BOT_STORAGE_CHAT_FILES, BOT_STORAGE_MEMORY_ENTRIES, BOT_STORAGE_SKIPPED } from './services/bot/bot.constants';
+export { botStorageParts } from './services/bot/bot-storage.utils';
+export { BOT_CACHE_FOLDER, BOT_FOLDERS, BOT_STORAGE_CHAT_FILES } from './services/bot/bot.constants';
 export { routineScheduleNextRunAt } from './services/routine/routine-schedule.utils';
 export type { BotWorkflowAnswer, BotWorkflowAskParams } from './types/bot.types';
 export { modelDecide } from './services/model/model-decide.utils';

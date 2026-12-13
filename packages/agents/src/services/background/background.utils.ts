@@ -70,13 +70,14 @@ export function backgroundStop(key: string): boolean {
   return running !== undefined;
 }
 
-export function backgroundStart(key: string, { command, cwd, log, ms, onEnd }: BackgroundTypes.BackgroundStart): void {
+export function backgroundStart(key: string, { command, cwd, env, log, ms, onEnd }: BackgroundTypes.BackgroundStart): void {
   mkdirSync(dirname(log), { recursive: true });
 
   const out = openSync(log, 'a');
 
   const child = Bun.spawn(backgroundShell(command), {
     cwd,
+    env: { ...process.env, ...env },
     stdin: 'ignore',
     stdout: out,
     stderr: out,

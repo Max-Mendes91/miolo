@@ -1,4 +1,4 @@
-import { BOT_STORAGE_CHAT_FILES, BOT_STORAGE_MEMORY_ENTRIES, BOT_STORAGE_SKIPPED, botStorageSum } from '@miolo/agents';
+import { BOT_CACHE_FOLDER, botStorageParts } from '@miolo/agents';
 import { BOT_NO_SPACE, SYSTEM_WINDOW_FILE, systemWindowFile } from '@miolo/contracts';
 import { lstat, readdir, readFile, statfs } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -7,7 +7,7 @@ import { SYSTEM_STORAGE_FILES_SHOWN, SYSTEM_STORAGE_MODULE_FOLDERS, SYSTEM_STORA
 import type * as SystemTypes from '../../types/system.types';
 import type * as ContractsTypes from '@miolo/contracts';
 
-async function systemStorageSize(path: string): Promise<number> {
+export async function systemStorageSize(path: string): Promise<number> {
   const info = await lstat(path).catch(() => null);
 
   if (!info?.isDirectory()) {
@@ -42,15 +42,18 @@ async function systemStorageSpaces(deps: SystemTypes.SystemServiceDeps): Promise
 }
 
 async function systemStorageBot(dir: string) {
-  const names = await readdir(dir).catch(() => []);
-
-  const [chats, memory, files] = await Promise.all([
-    botStorageSum(dir, BOT_STORAGE_CHAT_FILES),
-    botStorageSum(dir, BOT_STORAGE_MEMORY_ENTRIES),
-    botStorageSum(dir, names.filter((name) => !BOT_STORAGE_SKIPPED.includes(name))),
+  const [parts, size] = await Promise.all([
+    botStorageParts(dir),
+    systemStorageSize(dir),
   ]);
 
-  return { chats, memory, files, size: await systemStorageSize(dir) };
+  return {
+    chats: parts.chatHistory,
+    memory: parts.memory,
+    files: parts.attachments + parts.results + parts.drafts + parts.tools + parts.other,
+    drafts: parts.drafts,
+    size,
+  };
 }
 
 async function systemStorageSpace(deps: SystemTypes.SystemServiceDeps, space: SystemTypes.SystemStorageSpace) {
@@ -92,10 +95,11 @@ export async function systemStorageMeasure(deps: SystemTypes.SystemServiceDeps):
   const bots = spaces.flatMap((space) => space.bots.map((bot) => ({ instanceId: space.instanceId, ...bot })));
   const modules = await Promise.all(SYSTEM_STORAGE_MODULE_FOLDERS.map(async (name) => systemStorageSize(join(deps.dataDir, name))));
 
-  const [data, browser, free] = await Promise.all([
+  const [data, browser, free, tools] = await Promise.all([
     systemStorageSize(deps.dataDir),
     systemStorageWebData(deps.dataDir),
     systemStorageFree(deps.dataDir),
+    systemStorageSize(join(deps.dataDir, BOT_CACHE_FOLDER)),
   ]);
 
   const kinds = {
@@ -106,6 +110,7 @@ export async function systemStorageMeasure(deps: SystemTypes.SystemServiceDeps):
     artifacts: systemStorageSum(spaces.map((space) => space.artifacts)),
     modules: systemStorageSum(modules),
     memory: systemStorageSum(bots.map((bot) => bot.memory)),
+    tools,
   };
 
   return {
@@ -114,10 +119,13 @@ export async function systemStorageMeasure(deps: SystemTypes.SystemServiceDeps):
     total: data + browser,
     kinds: { ...kinds, other: Math.max(0, data + browser - systemStorageSum(Object.values(kinds))) },
     spaces: spaces
-      .map((space) => ({ instanceId: space.instanceId, size: space.own + space.botsFolder + space.artifacts }))
-      .sort((left, right) => right.size - left.size),
-    bots: bots
-      .map((bot) => ({ instanceId: bot.instanceId, botId: bot.botId, size: bot.size + bot.artifacts }))
+      .map((space) => ({
+        instanceId: space.instanceId,
+        size: space.own + space.botsFolder + space.artifacts,
+        bots: space.bots
+          .map((bot) => ({ botId: bot.botId, size: bot.size + bot.artifacts, drafts: bot.drafts }))
+          .sort((left, right) => right.size - left.size),
+      }))
       .sort((left, right) => right.size - left.size),
     files: deps.storageSpaces()
       .flatMap((space) => deps.storageFiles(space.instanceId))

@@ -21,6 +21,7 @@ import {
   botCreateResult,
   botDeleteConversationInput,
   botDeleteMessageInput,
+  botDrafts,
   botForkInput,
   botLearnedSkillList,
   botLearnSkillInput,
@@ -81,7 +82,7 @@ import { routine, routineBot, routineChangeResult, routineCreate, routineList, r
 import { secretSetInput, secretSetResult } from '../types/secret.types';
 import { settingsChoices, settingsChoicesTarget, settingsGetResult, settingsSchemaResult, settingsSetInput, settingsSetResult, settingsTarget } from '../types/settings.types';
 import { signInChangeResult, signInOptions, signInSession, signInStartInput, signInTarget } from '../types/signin.types';
-import { systemBrowserHomeInput, systemChangeResult, systemInfo, systemNotices, systemOpenFileInput, systemOpenInput, systemStartInput, systemStorage, systemStorageInput } from '../types/system.types';
+import { systemBrowserHomeInput, systemChangeResult, systemFreed, systemInfo, systemNotices, systemOpenFileInput, systemOpenInput, systemStartInput, systemStorage, systemStorageInput } from '../types/system.types';
 import { terminalChangeResult, terminalFrame, terminalList, terminalOpenInput, terminalResizeInput, terminalSummary, terminalTarget, terminalWriteInput } from '../types/terminal.types';
 import { todo, todoCreate, todoGroups, todoList, todoReorder, todoTarget, todoUpdate } from '../types/todo.types';
 import { trashChangeResult, trashList, trashTarget } from '../types/trash.types';
@@ -201,6 +202,7 @@ export const contract = {
     dock: ocWrite.input(dockChange).output(systemChangeResult),
     quickNote: ocWrite.input(noteQuickChange).output(systemChangeResult),
     storage: ocFind.input(systemStorageInput).output(systemStorage),
+    cacheClear: ocWrite.output(systemFreed),
   },
   welcome: {
     state: ocAuth.output(welcomeState),
@@ -256,6 +258,7 @@ export const contract = {
     history: ocFind.input(botTarget).output(botChat),
     usage: ocAuth.input(usageInput).output(usageReport),
     storage: ocFind.input(botTarget).output(botStorage),
+    drafts: ocFind.input(botTarget).output(botDrafts),
     trace: ocFind.input(botTraceInput).output(botTrace),
     watch: ocFind.input(botTarget).output(asyncIteratorObject(botChat)),
     send: ocWrite.input(botSendInput).output(botChangeResult),
@@ -264,6 +267,8 @@ export const contract = {
     reply: ocWrite.input(botQuestionReplyInput).output(botChangeResult),
     queue: ocWrite.input(botQueueInput).output(botChangeResult),
     clearHistory: ocWrite.input(botTarget).output(botChangeResult),
+    draftsClean: ocWrite.input(botTarget).output(systemFreed),
+    draftsSeen: ocWrite.input(botTarget).output(botChangeResult),
     command: ocWrite.input(botCommandInput).output(botChangeResult),
     subagents: ocFind.input(botTarget).output(botSubagentList),
     waits: ocFind.input(botTarget).output(botWaitList),

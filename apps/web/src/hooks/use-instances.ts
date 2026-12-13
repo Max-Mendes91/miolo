@@ -36,7 +36,10 @@ export function useInstances({ isQuiet = false }: { isQuiet?: boolean } = {}) {
         return;
       }
 
-      void rpc.system.info().then((info) => noticePrefsSet(info.notices), () => undefined);
+      void rpc.system.info().then((info) => {
+        noticePrefsSet(info.notices);
+        listed.forEach((instance) => noticeBots(asking.current, { id: instance.id, label: instance.label }, instance.bots));
+      }, () => undefined);
     };
 
     const instancesWatch = async (): Promise<void> => {

@@ -34,6 +34,7 @@ export const backgroundToolStopParameters = Type.Unsafe<z.infer<typeof backgroun
 export interface BackgroundDeps {
   key: string;
   dir: string;
+  env: Record<string, string>;
   harness: () => PiDurableTypes.Harness;
   conversation: (conversationId: PiDurableTypes.ConversationId) => Promise<PiDurableTypes.Conversation>;
 }
@@ -41,6 +42,7 @@ export interface BackgroundDeps {
 export interface BackgroundStart {
   command: string;
   cwd: string;
+  env: Record<string, string>;
   log: string;
   ms: number;
   onEnd: (status: BackgroundStatus, exitCode: number | null) => void;

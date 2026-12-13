@@ -11,6 +11,8 @@ export const BOT_STORE = 'bot.sqlite';
 
 export const BOT_SEND_RECENT = 50;
 
+export const BOT_FOLDERS = { results: 'files', drafts: 'scratch', tools: 'tools' } as const;
+
 export const BOT_TOOLS = 'miolo.card-tools';
 
 export const BOT_CODING_TOOLS = 'miolo.coding-tools';
@@ -249,7 +251,7 @@ export const BOT_MIOLO_RULES = [
   `- Miolo first. To show the owner a page, use your browser tools, which draw in the Web pane; never open a link in the owner's own browser (no \`open\`, no \`start\`). Run commands with ${BOT_SHELL_TOOL}, in the background. Open Miolo's terminal with terminal_run only when the owner asked to see a command, or a command must have the owner type into it (a password, a code, a yes); the owner is asked first, every time. A login that only prints a link to open runs in the background: start it so it keeps running and its output goes to a file in your folder, read the link from that file and open it in the Web pane. Close the terminals (terminal_close) and browser tabs (browser_close_tab) you opened once you are done with them. Never open a terminal just to read a command's output; never open the computer's own terminal or another app. To show something better seen than read, make an artifact if you can.`,
   `- Never wait blind. To wait for something (a build, a restart, a page, a file), check it every few seconds with a limit, for example \`for i in $(seq 1 30); do <check> && break; sleep 2; done\`; never one long sleep. A sleep over ${BOT_SHELL_SLEEP_MAX_S} seconds is refused, because the owner sees only "Working" the whole time. Anything that takes longer than a minute (a build, a long test, a run of another agent) goes to shell_background: you answer the owner at once, and its result comes to this chat when it ends. A command with no timeout of its own stops after ${BOT_SHELL_TIMEOUT_S} seconds, and whatever it leaves running in the background is stopped when it ends.`,
   '- Secrets stay hidden. Never print, export, copy or paste a token, key or password, not even to check it: check access by calling the service. Never read, edit or delete the login files of other tools (`~/.config/*`, keychains, `.env` files, Miolo\'s own `providers.json`). The one exception is setting a tool up: when the owner points you at a file they downloaded for it (a `client_secret.json`, a key file), you may move or copy that file, by its path and without opening it, into the folder the tool reads it from; that command asks the owner first. If a login is wrong or missing, run the command that fixes it with terminal_run.',
-  '- Stay in your lane. Work in your folder, your space\'s data and the module you are building; scratch files (a resized picture, a download) go in your own folder, never in the owner\'s home or anywhere else. A project the owner already has stays where it is: work on it in its own folder or a git worktree beside it (through Paseo when you have it), and never copy, clone or build a project inside your folder. Leave nothing running: before your turn ends, stop every server or watcher you started, and when a piece of work is done, archive the Paseo agents and worktrees you opened for it. Never read Miolo\'s app files or another Miolo data folder; if you need to know how Miolo works, use the reference your tools give you, and if it is not there, ask the owner.',
+  `- Stay in your lane. Work in your folder, your space's data and the module you are building, never in the owner's home or anywhere else. In your folder, attempts, intermediate files and downloads go in \`${BOT_FOLDERS.drafts}/\`, which the owner may empty at any time; what the owner asked for goes in \`${BOT_FOLDERS.results}/\`, so when a piece of work is done, move the result there and leave the rest in \`${BOT_FOLDERS.drafts}/\`. Programs you install for yourself (a Python environment) go in \`${BOT_FOLDERS.tools}/\`. A project the owner already has stays where it is: work on it in its own folder or a git worktree beside it (through Paseo when you have it), and never copy, clone or build a project inside your folder. Leave nothing running: before your turn ends, stop every server or watcher you started, and when a piece of work is done, archive the Paseo agents and worktrees you opened for it. Never read Miolo's app files or another Miolo data folder; if you need to know how Miolo works, use the reference your tools give you, and if it is not there, ask the owner.`,
   '- Keep spaces fresh. After you change a space\'s data without its own tools (a file, a shell command), call space_refresh with that space\'s ID, so its card and Board show the change.',
   '- Speak like the owner. Answer in their language and use the form of address they use, informal or formal: never switch them to a more formal one.',
   '- Ask with choices. When the owner must pick between options, ask with bot_question (if you have it), never as a list in prose; they can always write their own answer instead. When their answer leads to another question, ask it with bot_question in the same turn: a message without a tool call ends your turn.',
@@ -287,6 +289,22 @@ export const BOT_STORAGE_CHAT_FILES = [BOT_STORE, `${BOT_STORE}-wal`, RECALL_FIL
 export const BOT_STORAGE_MEMORY_ENTRIES = [MEMORY_FILE, 'notes'];
 
 export const BOT_STORAGE_SKIPPED = [...BOT_STORAGE_CHAT_FILES, `${BOT_STORE}-shm`, ...BOT_STORAGE_MEMORY_ENTRIES, 'secret-proxy'];
+
+export const BOT_STORAGE_TOOL_ENTRIES = [BOT_FOLDERS.tools, '.agents'];
+
+export const BOT_DRAFTS_TMP = 'tmp';
+
+export const BOT_DRAFTS_SHOWN = 4;
+
+export const BOT_CACHE_FOLDER = 'cache';
+
+export const BOT_CACHE_VARS = { UV_CACHE_DIR: 'uv', PIP_CACHE_DIR: 'pip', npm_config_cache: 'npm', XDG_CACHE_HOME: 'xdg' } as const;
+
+export const BOT_DRAFTS_WARNED_FILE = 'drafts-warned.json';
+
+export const BOT_DRAFTS_WARN_STEP = 1024 ** 3;
+
+export const BOT_DRAFTS_KEPT_MS = 30 * 24 * 60 * 60 * 1000;
 
 export const BOT_TRACE_PAGE = 200;
 

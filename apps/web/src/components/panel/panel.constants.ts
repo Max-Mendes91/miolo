@@ -46,3 +46,7 @@ export const PANEL_THINKING_LABELS = {
   medium: 'Med',
   high: 'High',
 } satisfies Record<ContractsTypes.BotThinking, string>;
+
+export const PANEL_DRAFTS_TEMP = 'tmp';
+
+export const PANEL_DRAFTS_TEMP_LABEL = 'Temporary files';

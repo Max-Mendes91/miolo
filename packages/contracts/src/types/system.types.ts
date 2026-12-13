@@ -92,13 +92,17 @@ export const systemStorage = z.object({
     artifacts: systemBytes,
     modules: systemBytes,
     memory: systemBytes,
+    tools: systemBytes,
     other: systemBytes,
   }),
-  spaces: z.array(z.object({ instanceId: z.string(), size: systemBytes })),
-  bots: z.array(z.object({
+  spaces: z.array(z.object({
     instanceId: z.string(),
-    botId: z.string(),
     size: systemBytes,
+    bots: z.array(z.object({
+      botId: z.string(),
+      size: systemBytes,
+      drafts: systemBytes,
+    })),
   })),
   files: z.array(z.object({
     instanceId: z.string(),
@@ -109,9 +113,13 @@ export const systemStorage = z.object({
   })),
 });
 
+export const systemFreed = z.object({ freed: systemBytes });
+
 export type SystemStorage = z.infer<typeof systemStorage>;
 
 export type SystemStorageInput = z.input<typeof systemStorageInput>;
+
+export type SystemFreed = z.infer<typeof systemFreed>;
 
 export type SystemStorageKind = keyof SystemStorage['kinds'];
 

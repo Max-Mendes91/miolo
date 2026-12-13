@@ -40,6 +40,7 @@ export interface BotTarget {
   learns: boolean;
   compactAt: number | null;
   planFirst: boolean;
+  draftsAutoClean: boolean;
   skillLearning: ContractsTypes.BotSkillLearning;
   name: string;
   on: boolean;
@@ -74,6 +75,8 @@ export type BotToolArgs = z.infer<typeof botToolArgs>;
 export const botCommandArgs = z.object({ command: z.string(), timeout: z.number().optional().catch(undefined) }).catch({ command: '' });
 
 export const botPathArgs = z.object({ path: z.string() }).catch({ path: '' });
+
+export const botDraftsWarned = z.object({ bytes: z.number().int().nonnegative() });
 
 export const botModuleArgs = z.object({ id: z.string() }).catch({ id: '' });
 export const botChatDraft = z.object({ path: z.string().optional().catch(undefined), content: z.string().optional().catch(undefined) }).catch({});
@@ -187,6 +190,7 @@ export interface BotServiceParams {
   webSearch: WebSearchService;
   judge: JudgeService;
   runtimesDir: string;
+  cacheDir: string;
 }
 
 export interface BotSecrets {
@@ -241,6 +245,7 @@ export interface BotServiceDeps extends BotServiceParams {
   talks: Map<string, ContractsTypes.BotTalk>;
   outside: Map<string, OutsideDelivery>;
   outsideCreating: Map<string, Promise<number>>;
+  heavyDrafts: Map<string, number>;
   reconfigure: (target: BotTargetParams) => Promise<void>;
 }
 
@@ -341,6 +346,16 @@ export interface BotQuestionReplyParams extends BotTargetParams {
   questionId: number;
   choices: string[];
   other: string | null;
+}
+
+export interface BotStorageParts {
+  chatHistory: number;
+  memory: number;
+  attachments: number;
+  results: number;
+  drafts: number;
+  tools: number;
+  other: number;
 }
 
 export interface BotStorageChat {

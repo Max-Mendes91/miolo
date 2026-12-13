@@ -1,11 +1,14 @@
 import { BOT_NO_SPACE } from '@miolo/contracts';
 import { BotFace, Button, COLOR_BY_ID, ModuleIcon, Skeleton } from '@miolo/ui';
 import { File, LayoutGrid, RefreshCw } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { rpc } from '../../services/rpc/rpc.client';
 import styles from '../dialog/dialog.module.css';
+import { PanelDraftsClean } from '../panel/panel-drafts-clean';
+import { PanelDraftsInfo } from '../panel/panel-drafts-info';
 import { SettingsCopies } from './settings-copies';
 import storage from './settings-storage.module.css';
+import { SettingsToolDownloads } from './settings-tool-downloads';
 import { SETTINGS_STORAGE_KINDS, SETTINGS_STORAGE_SHOWN } from './settings.constants';
 import { settingsSize } from './settings.utils';
 import type * as ContractsTypes from '@miolo/contracts';
@@ -14,27 +17,32 @@ import type { ReactNode } from 'react';
 interface SettingsStorageRowProps {
   icon: ReactNode;
   name: string;
-  note: string;
+  note: ReactNode;
   size: number;
   largest: number | null;
+  isNested?: boolean;
+  action?: ReactNode;
   onClick: () => void;
 }
 
-function SettingsStorageRow({ icon, name, note, size, largest, onClick }: SettingsStorageRowProps) {
+function SettingsStorageRow({ icon, name, note, size, largest, isNested = false, action = null, onClick }: SettingsStorageRowProps) {
   return (
-    <button
-      className={`${styles.rowItem} ${storage.row}`}
-      type="button"
-      onClick={onClick}
-    >
-      <span className={storage.icon}>{icon}</span>
-      <span className={styles.rowText}>
-        {name}
-        <span>{note}</span>
-      </span>
-      {largest ? <span className={storage.meter}><span style={{ width: `${Math.round(100 * size / largest)}%` }} /></span> : null}
-      <span className={storage.size}>{settingsSize(size)}</span>
-    </button>
+    <div className={`${styles.rowItem} ${storage.row} ${isNested ? storage.nested : ''}`}>
+      <button
+        className={storage.open}
+        type="button"
+        onClick={onClick}
+      >
+        <span className={storage.icon}>{icon}</span>
+        <span className={styles.rowText}>
+          {name}
+          <span>{note}</span>
+        </span>
+        {largest ? <span className={storage.meter}><span style={{ width: `${Math.round(100 * size / largest)}%` }} /></span> : null}
+        <span className={storage.size}>{settingsSize(size)}</span>
+      </button>
+      <span className={storage.action}>{action}</span>
+    </div>
   );
 }
 
@@ -82,14 +90,6 @@ export function SettingsStorage({ instances, onOpen, onChat, onMedia }: Settings
   const kinds = SETTINGS_STORAGE_KINDS.filter(({ kind }) => measured.kinds[kind] > 0);
   const spaces = measured.spaces.filter((space) => spaceOf(space.instanceId) && space.size > 0).slice(0, SETTINGS_STORAGE_SHOWN);
 
-  const bots = measured.bots
-    .flatMap((bot) => {
-      const found = spaceOf(bot.instanceId)?.bots.find((candidate) => candidate.id === bot.botId);
-
-      return found ? [{ ...bot, bot: found, space: spaceOf(bot.instanceId)?.label ?? '' }] : [];
-    })
-    .slice(0, SETTINGS_STORAGE_SHOWN);
-
   return (
     <>
       <SettingsCopies />
@@ -129,6 +129,12 @@ export function SettingsStorage({ instances, onOpen, onChat, onMedia }: Settings
           </div>
         ))}
       </div>
+      {measured.kinds.tools > 0 ? (
+        <SettingsToolDownloads
+          size={measured.kinds.tools}
+          onCleared={() => void measure(true)}
+        />
+      ) : null}
       <h3 className={storage.section}>Spaces</h3>
       <div className={styles.rows}>
         {spaces.map((space) => {
@@ -157,47 +163,60 @@ export function SettingsStorage({ instances, onOpen, onChat, onMedia }: Settings
             );
           }
 
-          return (
-            <SettingsStorageRow
-              icon={icon}
-              key={space.instanceId}
-              largest={spaces[0]?.size ?? null}
-              name={found?.label ?? space.instanceId}
-              note={`${found?.bots.length ?? 0} ${found?.bots.length === 1 ? 'bot' : 'bots'}`}
-              size={space.size}
-              onClick={() => {
-                const firstBot = found?.bots[0];
+          const bots = space.bots.flatMap((measuredBot) => {
+            const bot = found?.bots.find((candidate) => candidate.id === measuredBot.botId);
 
-                if (space.instanceId === BOT_NO_SPACE && firstBot) {
-                  onChat({ instanceId: space.instanceId, botId: firstBot.id });
-                } else {
-                  onOpen(space.instanceId);
-                }
-              }}
-            />
+            return bot ? [{ ...measuredBot, bot }] : [];
+          });
+
+          return (
+            <Fragment key={space.instanceId}>
+              <SettingsStorageRow
+                icon={icon}
+                largest={spaces[0]?.size ?? null}
+                name={found?.label ?? space.instanceId}
+                note={`${found?.bots.length ?? 0} ${found?.bots.length === 1 ? 'bot' : 'bots'}`}
+                size={space.size}
+                onClick={() => {
+                  const firstBot = found?.bots[0];
+
+                  if (space.instanceId === BOT_NO_SPACE && firstBot) {
+                    onChat({ instanceId: space.instanceId, botId: firstBot.id });
+                  } else {
+                    onOpen(space.instanceId);
+                  }
+                }}
+              />
+              {bots.map(({ botId, size, drafts, bot }) => (
+                <SettingsStorageRow
+                  isNested
+                  action={drafts > 0 ? (
+                    <PanelDraftsClean
+                      botName={bot.name}
+                      size={drafts}
+                      target={{ instanceId: space.instanceId, botId }}
+                      onCleaned={() => void measure(true)}
+                    />
+                  ) : null}
+                  icon={(
+                    <BotFace
+                      body={bot.face.body}
+                      color={bot.face.color}
+                      mood="resting"
+                      size={20}
+                    />
+                  )}
+                  key={botId}
+                  largest={spaces[0]?.size ?? null}
+                  name={bot.name}
+                  note={drafts > 0 ? <>{settingsSize(drafts)} of drafts<PanelDraftsInfo /></> : 'Bot'}
+                  size={size}
+                  onClick={() => onChat({ instanceId: space.instanceId, botId })}
+                />
+              ))}
+            </Fragment>
           );
         })}
-      </div>
-      <h3 className={storage.section}>Bots</h3>
-      <div className={styles.rows}>
-        {bots.map(({ instanceId, botId, size, bot, space }) => (
-          <SettingsStorageRow
-            icon={(
-              <BotFace
-                body={bot.face.body}
-                color={bot.face.color}
-                mood="resting"
-                size={20}
-              />
-            )}
-            key={`${instanceId}/${botId}`}
-            largest={bots[0]?.size ?? null}
-            name={bot.name}
-            note={space}
-            size={size}
-            onClick={() => onChat({ instanceId, botId })}
-          />
-        ))}
       </div>
       {measured.files.length > 0 ? (
         <>
