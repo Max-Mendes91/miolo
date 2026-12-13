@@ -2,6 +2,16 @@
 
 Changes people who use Miolo will notice, newest first.
 
+## 0.1.58
+
+- **A new chat for each workflow run.** A bot box in a workflow can work in "New chat each run": every run
+  opens a new tab in that bot, named after the workflow and the time, and does the task there, so each run
+  starts clean. The same bot in several boxes of one run shares that tab. Workflows you already have keep
+  working in Main.
+- **Point a bot at a chat with @.** In a bot's chat, @ now lists that bot's chats and threads next to the
+  bots, and @Rui/ lists Rui's. Pick one, then ask "sum up @Holiday trip" or "answer @Rui/Smoke check": the
+  bot knows which chat you mean. It can read its own chats but not write in them.
+
 ## 0.1.57
 
 - **Choose what a bot keeps when you close a chat.** Closing a conversation tab, or starting Main over,
