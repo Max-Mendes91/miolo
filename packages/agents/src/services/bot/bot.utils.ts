@@ -51,6 +51,7 @@ import { botBackgroundAfterRun, botBackgroundOpened, botBackgroundRoutineTask } 
 import { botChatToolsExtension } from './bot-chat-tool.utils';
 import { botChat, botChatIsQuiet, botChatRun, botChatSameRun } from './bot-chat.utils';
 import { botConversationIsOwners, botConversationIsThread, botConversationRecords } from './bot-conversation.utils';
+import { botDraftsEnv, botDraftsPrepare } from './bot-drafts.utils';
 import { botLookAfterRun } from './bot-look.utils';
 import { botPermissionExtension } from './bot-permission.utils';
 import { botPlansOpen } from './bot-plans.utils';
@@ -75,6 +76,7 @@ export function botTarget(deps: BotTypes.BotServiceDeps, params: BotTypes.BotTar
 
 async function botStart(deps: BotTypes.BotServiceDeps, target: BotTypes.BotTarget): Promise<BotTypes.BotOpen> {
   await mkdir(target.dir, { recursive: true, mode: 0o700 });
+  await botDraftsPrepare(target.dir);
 
   const proxy = makeSecretProxyService({
     folder: join(target.dir, 'secret-proxy'),
@@ -98,7 +100,7 @@ async function botStart(deps: BotTypes.BotServiceDeps, target: BotTypes.BotTarge
   const harness = await Harness.open(storage, {
     models: deps.models.models,
     registry,
-    env: ({ cwd = '.' }) => new BotShellEnv({ cwd: resolve(target.dir, cwd) }),
+    env: ({ cwd = '.' }) => new BotShellEnv({ cwd: resolve(target.dir, cwd), shellEnv: botDraftsEnv(target.dir, deps.cacheDir) }),
     ...BOT_HARNESS,
   }, BACKGROUND_CONTEXT)
     .catch(async (error: unknown) => {
@@ -136,7 +138,9 @@ async function botStart(deps: BotTypes.BotServiceDeps, target: BotTypes.BotTarge
     harness.resume();
     void botBackgroundOpened(deps, target, harness);
     void harness.commit(async (tx) => collaborationActionMigrate(tx), BACKGROUND_CONTEXT).catch(() => undefined);
-    void backgroundToolRecover(backgroundToolDeps(key, target.dir, open), [root.id, ...others.map(({ id }) => id)]).catch(() => undefined);
+    const recovering = backgroundToolDeps(key, target.dir, botDraftsEnv(target.dir, deps.cacheDir), open);
+
+    void backgroundToolRecover(recovering, [root.id, ...others.map(({ id }) => id)]).catch(() => undefined);
 
     return {
       ...open,
@@ -305,7 +309,7 @@ async function botApply(
 
   const secretTools = botSecretExtension(deps, target, () => open.harness);
   const accountTools = botAccountExtension(deps, target, () => open.harness);
-  const backgroundTools = backgroundToolsExtension(backgroundToolDeps(botToolKey(target), target.dir, open));
+  const backgroundTools = backgroundToolsExtension(backgroundToolDeps(botToolKey(target), target.dir, botDraftsEnv(target.dir, deps.cacheDir), open));
   const questionTools = makeQuestionExtensionService(deps, target);
   const chatTools = botChatToolsExtension(target);
   const attachmentTools = attachmentToolsExtension(target.dir, target.botId);

@@ -42,6 +42,7 @@ export const SPACE_BUILDER: BotSettings = {
   learns: true,
   compactAt: null,
   planFirst: false,
+  draftsAutoClean: false,
   alwaysNotify: false,
   skillLearning: 'ask',
   outsideAgents: false,

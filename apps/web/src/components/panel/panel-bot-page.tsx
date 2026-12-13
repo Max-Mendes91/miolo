@@ -97,7 +97,9 @@ export function PanelBotPage({ instanceId, spaceLabel, botId, isBeside = false, 
           memories: memories?.memories.length ?? null,
           routines: routines?.length ?? null,
           todos: todos?.filter((todo) => !todo.isDone).length ?? null,
-          files: storage ? storage.chatHistory + storage.attachments + storage.artifacts + storage.memory : null,
+          files: storage
+            ? storage.chatHistory + storage.attachments + storage.results + storage.drafts + storage.tools + storage.other + storage.artifacts + storage.memory
+            : null,
           skills,
           learning: memories?.learning ?? null,
         });

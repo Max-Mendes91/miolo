@@ -29,7 +29,7 @@ import { homedir } from 'node:os';
 import { isAbsolute, join, relative } from 'node:path';
 import { serviceAccounts } from './service-accounts';
 import { serviceArchive, serviceArchiveRestore } from './service-archive';
-import { serviceCardBots } from './service-bots';
+import { serviceBotDirs, serviceCardBots, serviceDraftsStart } from './service-bots';
 import { serviceCheckoutGone } from './service-checkout';
 import { serviceAttachments, serviceFiles, serviceFilesModule, serviceNoteFiles } from './service-files';
 import { serviceKeyed } from './service-keyed';
@@ -219,7 +219,7 @@ export async function serviceStart(dataDir: string): Promise<void> {
     browser,
     webSearch,
     judge,
-    runtimesDir: join(dataDir, 'runtimes'),
+    ...serviceBotDirs(dataDir),
     all: () => instances.queries.allBots(),
     find: (params) => serviceBotFind(toolDeps, params),
     onBusy: ({ instanceId }) => cards.actions.botsChanged(instanceId),
@@ -365,7 +365,7 @@ export async function serviceStart(dataDir: string): Promise<void> {
   const { phone, hooks: phoneHooks } = servicePhone(dataDir);
 
   void cards.actions.refresh();
-  await bots.actions.wake();
+  await bots.actions.wake().then(() => serviceDraftsStart(instances, bots, cards));
   setInterval(() => void (serviceCheckoutGone() ? stop() : bots.actions.wake()), SERVICE_WAKE_MS);
   setInterval(() => void brain.actions.refresh(), SERVICE_BRAIN_REFRESH_MS);
 

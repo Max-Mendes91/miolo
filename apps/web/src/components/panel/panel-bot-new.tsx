@@ -27,6 +27,7 @@ const PANEL_BOT_DEFAULTS = botSettings.pick({
   learns: true,
   compactAt: true,
   planFirst: true,
+  draftsAutoClean: true,
   alwaysNotify: true,
   skillLearning: true,
   outsideAgents: true,

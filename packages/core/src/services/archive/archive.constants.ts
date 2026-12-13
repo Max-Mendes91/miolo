@@ -1,3 +1,5 @@
+import { BOT_CACHE_FOLDER, BOT_FOLDERS } from '@miolo/agents';
+
 export const ARCHIVE_EXTENSION = '.miolo';
 
 export const ARCHIVE_MANIFEST = 'manifest.json';
@@ -12,7 +14,7 @@ export const ARCHIVE_SQLITE_HEADER = 'SQLite format 3\0';
 
 export const ARCHIVE_LEFT_OUT_ENDINGS = ['-wal', '-shm', '-journal'];
 
-export const ARCHIVE_BOT_LEFT_OUT = ['secret-proxy'];
+export const ARCHIVE_BOT_LEFT_OUT = ['secret-proxy', BOT_FOLDERS.drafts];
 
 export const ARCHIVE_SECRET_NAME = /passw|secret|credential|token|keyring|^\.env|^\.netrc$|^id_(?:rsa|ed25519|ecdsa)|\.(?:pem|key|p12|pfx)$/iu;
 
@@ -28,7 +30,7 @@ export const ARCHIVE_COPY_PARTIAL = '.partial';
 
 export const ARCHIVE_COPIES = 'copies.json';
 
-export const ARCHIVE_COPY_LEFT_OUT = [ARCHIVE_COPIES, 'runtimes', 'module-builds', 'module-deps', ARCHIVE_IMPORTS, 'trash', 'service.json', 'service.starting', 'window.json', 'providers.json', 'accounts.json', 'trash-pending.json', 'restore.json', 'restore-providers.json'];
+export const ARCHIVE_COPY_LEFT_OUT = [ARCHIVE_COPIES, 'runtimes', BOT_CACHE_FOLDER, 'module-builds', 'module-deps', ARCHIVE_IMPORTS, 'trash', 'service.json', 'service.starting', 'window.json', 'providers.json', 'accounts.json', 'trash-pending.json', 'restore.json', 'restore-providers.json'];
 
 export const ARCHIVE_COPY_LEFT_OUT_PREFIX = 'web-backup-';
 
@@ -44,7 +46,7 @@ export const ARCHIVE_RESTORE_STAGING = '.restoring';
 
 export const ARCHIVE_RESTORE_BEFORE = '-before-restore-';
 
-export const ARCHIVE_RESTORE_KEEP_LOCAL = [ARCHIVE_COPIES, 'providers.json', 'accounts.json', 'window.json', 'runtimes', 'module-builds', 'module-deps', 'service.starting'];
+export const ARCHIVE_RESTORE_KEEP_LOCAL = [ARCHIVE_COPIES, 'providers.json', 'accounts.json', 'window.json', 'runtimes', BOT_CACHE_FOLDER, 'module-builds', 'module-deps', 'service.starting'];
 
 export const ARCHIVE_KEYS = 'keys.locked';
 

@@ -22,6 +22,9 @@ import { botActionCloseReview } from './bot-action.close-review';
 import { botActionCommand } from './bot-action.command';
 import { botActionDeleteConversation } from './bot-action.delete-conversation';
 import { botActionDeleteMessage } from './bot-action.delete-message';
+import { botActionDraftsClean } from './bot-action.drafts-clean';
+import { botActionDraftsRound } from './bot-action.drafts-round';
+import { botActionDraftsSeen } from './bot-action.drafts-seen';
 import { botActionFork } from './bot-action.fork';
 import { botActionLearnSkill } from './bot-action.learn-skill';
 import { botActionMoveConversations } from './bot-action.move-conversations';
@@ -39,6 +42,7 @@ import { botActionWorkflowAsk } from './bot-action.workflow-ask';
 import { botConversationList } from './bot-conversation.utils';
 import { botPlansRead, botPlansWrite } from './bot-plans.utils';
 import { botQueryConversations } from './bot-query.conversations';
+import { botQueryDrafts } from './bot-query.drafts';
 import { botQueryHistory } from './bot-query.history';
 import { botQuerySkillCatalog } from './bot-query.skill-catalog';
 import { botQueryStorage } from './bot-query.storage';
@@ -78,6 +82,7 @@ export function makeBotService(params: BotTypes.BotServiceParams) {
     talks: new Map(),
     outside: new Map(),
     outsideCreating: new Map(),
+    heavyDrafts: new Map(),
     reconfigure: async (target) => {
       await botConfigure(deps, target);
     },
@@ -100,6 +105,9 @@ export function makeBotService(params: BotTypes.BotServiceParams) {
       stop: async (input: BotTypes.BotTargetParams) => botActionStop(deps, input),
       queue: async (input: BotTypes.BotQueueParams) => botActionQueue(deps, input),
       clearHistory: async (input: BotTypes.BotTargetParams) => botActionClearHistory(deps, input),
+      draftsClean: async (input: BotTypes.BotTargetParams) => botActionDraftsClean(deps, input),
+      draftsSeen: async (input: BotTypes.BotTargetParams) => botActionDraftsSeen(deps, input),
+      draftsRound: async () => botActionDraftsRound(deps),
       restorePlans: async ({ plans, ...target }: BotTypes.BotPlansRestoreParams) => {
         await botPlansWrite(await botOpen(deps, target), target, plans);
       },
@@ -302,6 +310,7 @@ export function makeBotService(params: BotTypes.BotServiceParams) {
       usage: async (input: ContractsTypes.UsageInput) => botQueryUsage(deps, input),
       history: async (input: BotTypes.BotTargetParams) => botQueryHistory(deps, input),
       storage: async (input: BotTypes.BotTargetParams) => botQueryStorage(deps, input),
+      drafts: async (input: BotTypes.BotTargetParams) => botQueryDrafts(deps, input),
       trace: async (input: BotTypes.BotTraceParams) => botQueryTrace(deps, input),
       watch: (input: BotTypes.BotWatchParams) => botQueryWatch(deps, input),
       talks: () => botTalkStoreList(deps),
@@ -310,6 +319,7 @@ export function makeBotService(params: BotTypes.BotServiceParams) {
       watchTalks: (signal?: AbortSignal) => botTalkWatch(deps, signal),
       talk: (input: ContractsTypes.BotTalkTarget) => botTalkRead(deps, input),
       busy: (input: BotTypes.BotTargetParams) => botToolBusy(deps.busy, input),
+      heavyDrafts: (input: BotTypes.BotTargetParams) => deps.heavyDrafts.get(botToolKey(input)) ?? null,
       answeredAt: (input: BotTypes.BotTargetParams) => deps.answeredAt.get(botToolKey(input)) ?? null,
       asking: (input: BotTypes.BotTargetParams) => {
         const first = deps.questions.get(botToolKey(input))?.at(0);

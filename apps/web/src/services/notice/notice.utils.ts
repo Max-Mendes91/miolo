@@ -1,11 +1,13 @@
 import { systemNotices } from '@miolo/contracts';
+import { mediaSize } from '../../components/media/media.utils';
 import { noticeMuted } from '../../types/notice.types';
+import { rpc } from '../rpc/rpc.client';
 import type { NoticeOpen } from '../../types/notice.types';
 import type { BotSummary, SystemNotices } from '@miolo/contracts';
 
 const NOTICE_MUTED_KEY = 'miolo.bot.muted';
 
-const NOTICE_STATE = { prefs: systemNotices.parse({}), busySince: new Map<string, number>() };
+const NOTICE_STATE = { prefs: systemNotices.parse({}), busySince: new Map<string, number>(), heavy: new Set<string>() };
 
 function noticeMutedRead() {
   try {
@@ -95,6 +97,8 @@ export function noticeBots(asking: Set<string>, space: { id: string; label: stri
       noticeSend(`${bot.name} needs you`, `Waiting for your answer in ${space.label}.`, !prefs.sound, { instanceId: space.id, botId: bot.id });
     }
 
+    noticeHeavy(key, space, bot, isQuiet);
+
     const took = noticeFinished(busySince, key, bot.busy);
 
     if (took === null) {
@@ -107,6 +111,18 @@ export function noticeBots(asking: Set<string>, space: { id: string; label: stri
       noticeSend(`${bot.name} is done`, `Finished after ${seconds} s in ${space.label}.`, !prefs.sound, { instanceId: space.id, botId: bot.id });
     }
   });
+}
+
+function noticeHeavy(key: string, space: { id: string; label: string }, bot: BotSummary, isQuiet: boolean) {
+  const told = `${key}:${bot.heavyDrafts}`;
+
+  if (bot.heavyDrafts === null || isQuiet || NOTICE_STATE.heavy.has(told)) {
+    return;
+  }
+
+  NOTICE_STATE.heavy.add(told);
+  noticeSend(`${bot.name} keeps ${mediaSize(bot.heavyDrafts)} of drafts`, `Clean them in its settings, under Files, or on the space's settings in ${space.label}.`, true, { instanceId: space.id, botId: bot.id });
+  void rpc.bots.draftsSeen({ instanceId: space.id, botId: bot.id }).catch(() => undefined);
 }
 
 export function noticeFinished(busySince: Map<string, number>, key: string, isBusy: boolean): number | null {

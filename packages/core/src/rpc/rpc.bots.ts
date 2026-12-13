@@ -141,6 +141,7 @@ export const bots = {
 
     return { ...stored, artifacts: context.artifacts.queries.sizeBy({ instanceId: input.instanceId, by: target.name }) };
   }),
+  drafts: authedRouter.bots.drafts.handler(async ({ context, input }) => context.bots.queries.drafts(input)),
   trace: authedRouter.bots.trace.handler(async ({ context, input }) => context.bots.queries.trace(input)),
   search: authedRouter.bots.search.handler(async ({ context, input }) => rpcBotsSearch(context, input.query)),
   overview: authedRouter.bots.overview.handler(async ({ context }) => rpcBotsOverview(context)),
@@ -150,6 +151,8 @@ export const bots = {
   stop: authedRouter.bots.stop.handler(({ context, input }) => context.bots.actions.stop(input)),
   queue: authedRouter.bots.queue.handler(async ({ context, input }) => context.bots.actions.queue(input)),
   clearHistory: authedRouter.bots.clearHistory.handler(async ({ context, input }) => context.bots.actions.clearHistory(input)),
+  draftsClean: authedRouter.bots.draftsClean.handler(async ({ context, input }) => ({ freed: await context.bots.actions.draftsClean(input) })),
+  draftsSeen: authedRouter.bots.draftsSeen.handler(async ({ context, input }) => context.bots.actions.draftsSeen(input)),
   command: authedRouter.bots.command.handler(async ({ context, input }) => context.bots.actions.command(input)),
   subagents: authedRouter.bots.subagents.handler(async ({ context, input }) => context.bots.queries.subagents(input)),
   subagentChat: authedRouter.bots.subagentChat.handler(async ({ context, input }) => context.bots.queries.subagentChat(input)),

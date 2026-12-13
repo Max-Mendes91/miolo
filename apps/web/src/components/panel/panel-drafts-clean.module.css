@@ -1,0 +1,8 @@
+.ask { display: grid; gap: var(--space-2); width: 280px; padding: var(--space-3); font-size: var(--text-xs); }
+.title { font-size: var(--text-sm); font-weight: 600; }
+.list { display: grid; gap: 2px; }
+.item { display: flex; justify-content: space-between; gap: var(--space-3); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.item span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.keep { color: var(--text-secondary); line-height: 1.4; }
+.buttons { display: flex; justify-content: flex-end; gap: var(--space-2); }
+.info { display: inline-flex; vertical-align: -2px; margin-left: 4px; color: var(--text-secondary); cursor: help; }

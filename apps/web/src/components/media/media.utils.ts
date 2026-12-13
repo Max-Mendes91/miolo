@@ -14,7 +14,11 @@ export function mediaSize(size: number): string {
     return `${size} B`;
   }
 
-  return size < 1024 * 1024 ? `${Math.round(size / 1024)} KB` : `${(size / 1024 / 1024).toFixed(1)} MB`;
+  if (size < 1024 ** 3) {
+    return size < 1024 * 1024 ? `${Math.round(size / 1024)} KB` : `${(size / 1024 / 1024).toFixed(1)} MB`;
+  }
+
+  return `${(size / 1024 ** 3).toFixed(1)} GB`;
 }
 
 export function mediaWhen(at: number): string {

@@ -36,6 +36,7 @@ export function instanceQueryBot(deps: InstanceTypes.InstanceServiceDeps, params
     learns: values.learns,
     compactAt: values.compactAt,
     planFirst: values.planFirst,
+    draftsAutoClean: values.draftsAutoClean,
     skillLearning: values.skillLearning,
     name: values.name,
     on: values.on,

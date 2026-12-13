@@ -1,7 +1,10 @@
+import { BOT_CACHE_FOLDER } from '@miolo/agents';
 import { SYSTEM_BROWSER_HOME } from '@miolo/contracts';
 import { Errors } from '@miolo/errors';
+import { rm } from 'node:fs/promises';
+import { join } from 'node:path';
 import { systemLoginIsOn, systemLoginSet, systemLoginSupported } from './system-login.utils';
-import { systemStorageMeasure } from './system-storage.utils';
+import { systemStorageMeasure, systemStorageSize } from './system-storage.utils';
 import { SYSTEM_STORAGE_KEPT_MS } from './system.constants';
 import { systemOpenPath } from './system.utils';
 import type * as SystemTypes from '../../types/system.types';
@@ -18,6 +21,15 @@ export function makeSystemService(deps: SystemTypes.SystemServiceDeps) {
       dock: (change: ContractsTypes.DockChange) => deps.setDock(change),
       quickNote: (change: ContractsTypes.NoteQuickChange) => deps.setQuickNote(change),
       customModules: async ({ on }: ContractsTypes.SystemStartInput) => deps.setCustomModules(on),
+      cacheClear: async (): Promise<ContractsTypes.SystemFreed> => {
+        const folder = join(deps.dataDir, BOT_CACHE_FOLDER);
+        const before = await systemStorageSize(folder);
+
+        await rm(folder, { recursive: true, force: true }).catch(() => undefined);
+        measured = null;
+
+        return { freed: before - await systemStorageSize(folder) };
+      },
       startAtLogin: async ({ on }: ContractsTypes.SystemStartInput) => {
         if (!await systemLoginSet(deps.dataDir, [process.execPath, deps.entry], on)) {
           throw new Errors.VALIDATION_ERROR({ fields: { on: { message: 'Miolo could not change how it starts on this computer' } } });

@@ -8,6 +8,7 @@ import styles from '../panel/panel-bot-page.module.css';
 import { PanelCard } from '../panel/panel-card';
 import { PanelSettings } from '../panel/panel-settings';
 import { SpaceRemove } from './space-remove';
+import { SpaceStorage } from './space-storage';
 import type { InstanceSummary } from '@miolo/contracts';
 
 interface SpaceSettingsProps {
@@ -93,6 +94,10 @@ export function SpaceSettings({ instance, onBack, onBot, onChanged, onRemoved }:
               />
             </section>
           ) : null}
+          <section>
+            <h3 className={styles.groupTitle}>Storage</h3>
+            <SpaceStorage instance={instance} />
+          </section>
           <section>
             <h3 className={styles.groupTitle}>Danger</h3>
             <SpaceRemove
