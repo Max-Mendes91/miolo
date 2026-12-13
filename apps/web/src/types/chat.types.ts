@@ -36,6 +36,24 @@ export interface ChatThreads {
   talks: ContractsTypes.BotTalk[];
 }
 
+export interface ChatMentionBot {
+  instanceId: string;
+  botId: string;
+  name: string;
+}
+
+export interface ChatMentionLists {
+  bots: ChatMentionBot[];
+  skills: string[];
+  own: ContractsTypes.BotConversation[];
+  others: Map<string, ContractsTypes.BotConversation[]>;
+}
+
+export interface ChatMentions {
+  lists: ChatMentionLists;
+  watch: (draft: string) => void;
+}
+
 export interface ChatSuggestion {
   key: string;
   label: string;

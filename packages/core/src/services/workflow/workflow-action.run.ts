@@ -47,6 +47,7 @@ export function workflowActionRun(
     }),
     rounds: {},
     notes: {},
+    conversations: {},
   };
 
   const active: WorkflowTypes.WorkflowActive = {

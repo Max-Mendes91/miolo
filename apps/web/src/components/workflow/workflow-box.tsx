@@ -1,8 +1,9 @@
-import { BotFace } from '@miolo/ui';
 import { Handle, Position } from '@xyflow/react';
 import { Bell, Bot, GitBranch, Hand, Play, Timer } from 'lucide-react';
 import { use } from 'react';
 import { routineScheduleText } from '../routine/routine.utils';
+import { WorkflowBoxBot } from './workflow-box-bot';
+import { WorkflowBoxChat } from './workflow-box-chat';
 import { WorkflowBoxContext } from './workflow-box-context';
 import { WorkflowBoxEvent } from './workflow-box-event';
 import styles from './workflow.module.css';
@@ -34,50 +35,6 @@ const WORKFLOW_RUN_TITLES = {
   event: 'Run with the last event',
   from: 'Run from this box, with what the last run left before it',
 } as const;
-
-interface WorkflowBoxBotPickProps {
-  node: ContractsTypes.WorkflowBotNode;
-  actions: WorkflowTypes.WorkflowBoxActions;
-}
-
-function WorkflowBoxBotPick({ node, actions }: WorkflowBoxBotPickProps) {
-  const chosen = actions.bots.find((each) => each.instanceId === node.instanceId && each.bot.id === node.botId);
-
-  return (
-    <label className={styles.bot}>
-      {chosen ? (
-        <BotFace
-          body={chosen.bot.face.body}
-          color={chosen.bot.face.color}
-          mood="resting"
-          size={22}
-        />
-      ) : null}
-      <select
-        aria-label="Bot"
-        className={`${styles.select} nodrag`}
-        value={chosen?.key ?? ''}
-        onChange={(event) => {
-          const picked = actions.bots.find((each) => each.key === event.target.value);
-
-          actions.change({
-            ...node,
-            instanceId: picked?.instanceId ?? null,
-            botId: picked?.bot.id ?? null,
-          });
-        }}
-      >
-        <option value="">Pick a bot</option>
-        {actions.bots.map((each) => (
-          <option
-            key={each.key}
-            value={each.key}
-          >{`${each.bot.name} · ${each.space}`}</option>
-        ))}
-      </select>
-    </label>
-  );
-}
 
 interface WorkflowBoxTriggerProps {
   node: Extract<ContractsTypes.WorkflowNode, { kind: 'trigger' }>;
@@ -232,7 +189,7 @@ function WorkflowBoxEnd({ node, actions }: WorkflowBoxEndProps) {
         <option value="chat">A message in a bot's chat</option>
       </select>
       {node.target === 'chat' ? (
-        <WorkflowBoxBotPick
+        <WorkflowBoxBot
           actions={actions}
           node={node}
         />
@@ -264,7 +221,11 @@ function WorkflowBoxFields({ node, actions }: WorkflowBoxFieldsProps) {
   if (node.kind === 'bot') {
     return (
       <>
-        <WorkflowBoxBotPick
+        <WorkflowBoxBot
+          actions={actions}
+          node={node}
+        />
+        <WorkflowBoxChat
           actions={actions}
           node={node}
         />

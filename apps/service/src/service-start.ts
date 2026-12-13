@@ -340,6 +340,7 @@ export async function serviceStart(dataDir: string): Promise<void> {
   const workflows = makeWorkflowService({
     dataDir,
     ask: async (params) => bots.actions.workflowAsk(params),
+    newConversation: async (params) => (await bots.actions.newConversation(params)).id,
     botName: (target) => {
       const isThere = instances.queries.allBots().some((bot) => bot.instanceId === target.instanceId && bot.botId === target.botId);
 
