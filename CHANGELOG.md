@@ -2,6 +2,14 @@
 
 Changes people who use Miolo will notice, newest first.
 
+## 0.1.61
+
+- **Instructions for every bot.** Settings has a new Bots tab with one text that all your bots read before
+  their own instructions: what to call you, the language to write in, how dates look, how your bots split
+  the work. Write it once instead of in each bot. A bot's own instructions win when they disagree, and each
+  bot can stop reading it from its Instructions page. Bots no longer save what that text already says as
+  memories.
+
 ## 0.1.60
 
 - **Usage for every model you connect.** The home bar now shows every connected provider, not only Claude
