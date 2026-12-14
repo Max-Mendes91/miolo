@@ -19,4 +19,6 @@ export async function providerActionDisconnect(deps: ProviderTypes.ProviderServi
       throw new Errors.INTERNAL_ERROR({ internal: 'Provider sign-out failed', cause: error });
     }
   }
+
+  deps.limits.delete(providerId);
 }

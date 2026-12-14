@@ -246,6 +246,7 @@ export interface BotServiceDeps extends BotServiceParams {
   outside: Map<string, OutsideDelivery>;
   outsideCreating: Map<string, Promise<number>>;
   heavyDrafts: Map<string, number>;
+  providerSpend: { next: number; value: Map<string, ContractsTypes.UsageMeasure> };
   reconfigure: (target: BotTargetParams) => Promise<void>;
 }
 

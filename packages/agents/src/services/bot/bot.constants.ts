@@ -318,5 +318,7 @@ export const BOT_TALK = {
 export const BOT_THREAD_SUMMARY = '[The owner asks for a summary of this thread.] Write a short summary of this thread for the owner and send it with bot_notify_owner, so it appears in your main chat. Do not message the other bot.';
 
 export const BOT_USAGE_ACTIVITY_PAGE = 20;
+export const BOT_PROVIDER_SPEND_DAYS = 30;
+export const BOT_PROVIDER_SPEND_EVERY_MS = 5 * 60_000;
 export const BOT_USAGE_STORAGE_PAGE = 256;
 export const BOT_USAGE_MEASURES = ['calls', 'tokens', 'input', 'output', 'cacheRead', 'cacheWrite', 'cost', 'priced'] as const;

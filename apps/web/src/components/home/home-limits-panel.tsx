@@ -1,8 +1,9 @@
 import { ProviderLogo } from '@miolo/ui';
 import { useState } from 'react';
 import { chatContextLevel } from '../chat/chat.utils';
+import { USAGE_DOLLARS, USAGE_NUMBERS, usageCost } from '../usage/usage.utils';
 import styles from './home-limits-panel.module.css';
-import { homeLimitsLeft, homeLimitsRows, homeLimitsTop } from './home-limits.utils';
+import { homeLimitsLeft, homeLimitsMoney, homeLimitsOrder, homeLimitsRows } from './home-limits.utils';
 import type { ProviderLimits } from '@miolo/contracts';
 
 interface HomeLimitsPanelProps {
@@ -13,7 +14,7 @@ interface HomeLimitsPanelProps {
 export function HomeLimitsPanel({ accounts, chosen }: HomeLimitsPanelProps) {
   const [tab, setTab] = useState<'chosen' | 'all'>('chosen');
 
-  const sorted = [...accounts].sort((first, second) => homeLimitsTop(second) - homeLimitsTop(first));
+  const sorted = [...accounts].sort(homeLimitsOrder);
   const shown = tab === 'chosen' ? [chosen] : sorted;
 
   return (
@@ -43,7 +44,45 @@ export function HomeLimitsPanel({ accounts, chosen }: HomeLimitsPanelProps) {
               {account.email ? <span className={styles.email}>{account.email}</span> : null}
             </span>
             {account.plan ? <span className={styles.plan}>{account.plan}</span> : null}
+            {account.credential === 'api_key' ? <span className={styles.plan}>API key</span> : null}
           </header>
+          {account.spend ? (
+            <>
+              <div className={styles.row}>
+                <span className={styles.label}>Last 30 days</span>
+                <span className={styles.value}>{account.spend.calls === 0 ? USAGE_DOLLARS.format(0) : usageCost(account.spend)}</span>
+                <span className={styles.left} />
+              </div>
+              <div className={styles.row}>
+                <span className={styles.label}>Tokens</span>
+                <span className={styles.value}>{USAGE_NUMBERS.format(account.spend.tokens)}</span>
+                <span className={styles.left}>{`${USAGE_NUMBERS.format(account.spend.calls)} ${account.spend.calls === 1 ? 'call' : 'calls'}`}</span>
+              </div>
+            </>
+          ) : null}
+          {account.balance?.remaining === null || !account.balance ? null : (
+            <div className={styles.row}>
+              <span className={styles.label}>Balance</span>
+              <span className={styles.value}>{homeLimitsMoney(account.balance.remaining, account.balance.currency)}</span>
+              <span className={styles.left}>{account.balance.limit ? `${Math.round(100 * account.balance.remaining / account.balance.limit)}% left` : ''}</span>
+              {account.balance.limit ? (
+                <span className={styles.bar}>
+                  <span
+                    className={styles.fill}
+                    data-level={chatContextLevel(1 - account.balance.remaining / account.balance.limit)}
+                    style={{ width: `${Math.min(100, Math.max(0, 100 * (1 - account.balance.remaining / account.balance.limit)))}%` }}
+                  />
+                </span>
+              ) : null}
+            </div>
+          )}
+          {account.balance?.remaining === null && account.balance.used !== null ? (
+            <div className={styles.row}>
+              <span className={styles.label}>Used on this key</span>
+              <span className={styles.value}>{homeLimitsMoney(account.balance.used, account.balance.currency)}</span>
+              <span className={styles.left}>No limit</span>
+            </div>
+          ) : null}
           {homeLimitsRows(account).map((row) => (
             <div className={styles.row} key={row.key}>
               <span className={styles.label}>{row.label}</span>
@@ -58,6 +97,7 @@ export function HomeLimitsPanel({ accounts, chosen }: HomeLimitsPanelProps) {
               </span>
             </div>
           ))}
+          {account.windows.length === 0 && !account.spend ? <p className={styles.resets}>Plan usage couldn’t be read.</p> : null}
           {account.resets === null ? null : (
             <p className={styles.resets}>{`Limit resets · ${account.resets} available`}</p>
           )}

@@ -39,3 +39,17 @@ export function homeLimitsRows(account: ProviderLimits) {
     })),
   ];
 }
+
+export function homeLimitsOrder(first: ProviderLimits, second: ProviderLimits): number {
+  const plan = Number(second.spend === null) - Number(first.spend === null);
+
+  if (plan !== 0) {
+    return plan;
+  }
+
+  return (second.spend?.cost ?? homeLimitsTop(second)) - (first.spend?.cost ?? homeLimitsTop(first));
+}
+
+export function homeLimitsMoney(amount: number, currency: string): string {
+  return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(amount);
+}

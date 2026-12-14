@@ -78,6 +78,47 @@ export const providerCodexUsage = z.object({
   rate_limit_reset_credits: z.object({ available_count: z.number() }).nullable().catch(null),
 });
 
+const providerBalanceAmount = z.union([z.number(), z.string()]).pipe(z.coerce.number()).nullable().catch(null);
+
+const providerOpenRouterKey = z.object({
+  data: z.object({
+    limit: providerBalanceAmount,
+    limit_remaining: providerBalanceAmount,
+    usage: providerBalanceAmount,
+  }),
+}).transform(({ data }) => ({ remaining: data.limit_remaining, limit: data.limit, used: data.usage, currency: 'USD' }));
+
+const providerDeepSeekBalance = z.object({
+  balance_infos: z.array(z.object({ currency: z.string(), total_balance: providerBalanceAmount })).min(1),
+}).transform(({ balance_infos: infos }) => {
+  const info = infos.find((entry) => entry.currency === 'USD') ?? infos[0];
+
+  return { remaining: info.total_balance, limit: null, used: null, currency: info.currency };
+});
+
+const providerMoonshotBalance = z.object({ data: z.object({ available_balance: providerBalanceAmount }) });
+
+const providerMoonshotGlobal = providerMoonshotBalance
+  .transform(({ data }) => ({ remaining: data.available_balance, limit: null, used: null, currency: 'USD' }));
+
+const providerMoonshotChina = providerMoonshotBalance
+  .transform(({ data }) => ({ remaining: data.available_balance, limit: null, used: null, currency: 'CNY' }));
+
+const providerVercelCredits = z.object({ balance: providerBalanceAmount, total_used: providerBalanceAmount })
+  .transform((credits) => ({ remaining: credits.balance, limit: null, used: credits.total_used, currency: 'USD' }));
+
+export const providerBalanceSources = new Map([
+  ['openrouter', { url: 'https://openrouter.ai/api/v1/key', schema: providerOpenRouterKey }],
+  ['deepseek', { url: 'https://api.deepseek.com/user/balance', schema: providerDeepSeekBalance }],
+  ['moonshotai', { url: 'https://api.moonshot.ai/v1/users/me/balance', schema: providerMoonshotGlobal }],
+  ['moonshotai-cn', { url: 'https://api.moonshot.cn/v1/users/me/balance', schema: providerMoonshotChina }],
+  ['vercel-ai-gateway', { url: 'https://ai-gateway.vercel.sh/v1/credits', schema: providerVercelCredits }],
+]);
+
+export type ProviderLimitsReader = () => Promise<ContractsTypes.ProviderLimits | null>;
+
+export type ProviderBalanceSource = typeof providerBalanceSources extends Map<string, infer Source> ? Source : never;
+
 export type ProviderClaudeUsage = z.infer<typeof providerClaudeUsage>;
 
 export type ProviderClaudeProfile = z.infer<typeof providerClaudeProfile>;

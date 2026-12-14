@@ -102,6 +102,19 @@ export const providerLimits = z.object({
   email: z.string().nullable(),
   plan: z.string().nullable(),
   resets: z.number().nullable(),
+  credential: providerAuthType,
+  spend: z.object({
+    cost: z.number(),
+    tokens: z.number(),
+    calls: z.number().int().nonnegative(),
+    priced: z.number().int().nonnegative(),
+  }).nullable(),
+  balance: z.object({
+    remaining: z.number().nullable(),
+    limit: z.number().nullable(),
+    used: z.number().nullable(),
+    currency: z.string(),
+  }).nullable(),
 });
 
 export const providerLimitList = z.array(providerLimits);

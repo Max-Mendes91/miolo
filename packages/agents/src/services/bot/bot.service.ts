@@ -44,6 +44,7 @@ import { botPlansRead, botPlansWrite } from './bot-plans.utils';
 import { botQueryConversations } from './bot-query.conversations';
 import { botQueryDrafts } from './bot-query.drafts';
 import { botQueryHistory } from './bot-query.history';
+import { botQueryProviderSpend } from './bot-query.provider-spend';
 import { botQuerySkillCatalog } from './bot-query.skill-catalog';
 import { botQueryStorage } from './bot-query.storage';
 import { botQuerySubagentChat } from './bot-query.subagent-chat';
@@ -83,6 +84,7 @@ export function makeBotService(params: BotTypes.BotServiceParams) {
     outside: new Map(),
     outsideCreating: new Map(),
     heavyDrafts: new Map(),
+    providerSpend: { next: 0, value: new Map() },
     reconfigure: async (target) => {
       await botConfigure(deps, target);
     },
@@ -308,6 +310,7 @@ export function makeBotService(params: BotTypes.BotServiceParams) {
         });
       },
       usage: async (input: ContractsTypes.UsageInput) => botQueryUsage(deps, input),
+      providerSpend: () => botQueryProviderSpend(deps),
       history: async (input: BotTypes.BotTargetParams) => botQueryHistory(deps, input),
       storage: async (input: BotTypes.BotTargetParams) => botQueryStorage(deps, input),
       drafts: async (input: BotTypes.BotTargetParams) => botQueryDrafts(deps, input),
