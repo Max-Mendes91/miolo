@@ -1,7 +1,8 @@
 import { Errors } from '@miolo/errors';
-import { providerClaudeProfile, providerClaudeUsage, providerCodexToken, providerCodexUsage } from '../../types/provider.types';
-import { providerLimitsClaude, providerLimitsClaudeProfile, providerLimitsCodex } from './provider-limits.utils';
-import { PROVIDER_LIMITS, PROVIDER_LIMITS_BACKOFF_MAX_MS, PROVIDER_LIMITS_EVERY_MS, PROVIDER_LIMITS_IDS, PROVIDER_LIMITS_PROFILE_URL, PROVIDER_LIMITS_TIMEOUT_MS } from './provider.constants';
+import { providerBalanceSources, providerClaudeProfile, providerClaudeUsage, providerCodexToken, providerCodexUsage } from '../../types/provider.types';
+import { providerLimitsClaude, providerLimitsClaudeProfile, providerLimitsCodex, providerLimitsEmpty } from './provider-limits.utils';
+import { PROVIDER_LIMITS, PROVIDER_LIMITS_BACKOFF_MAX_MS, PROVIDER_LIMITS_EVERY_MS, PROVIDER_LIMITS_IDS, PROVIDER_LIMITS_PROFILE_URL, PROVIDER_LIMITS_TIMEOUT_MS, PROVIDER_NAMES, PROVIDER_OAUTH_MOVED } from './provider.constants';
+import { providerCredentialType } from './provider.utils';
 import type * as ProviderTypes from '../../types/provider.types';
 import type * as ContractsTypes from '@miolo/contracts';
 
@@ -46,7 +47,7 @@ export async function providerQueryLimits(deps: ProviderTypes.ProviderServiceDep
         }, () => null);
 
       return reading && reading.windows.length > 0
-        ? { providerId, name: PROVIDER_LIMITS[providerId].name, ...reading, email: profile?.email ?? null, plan: profile?.plan ?? null }
+        ? { ...providerLimitsEmpty(providerId, PROVIDER_LIMITS[providerId].name, 'oauth'), ...reading, email: profile?.email ?? null, plan: profile?.plan ?? null }
         : null;
     }
 
@@ -54,11 +55,11 @@ export async function providerQueryLimits(deps: ProviderTypes.ProviderServiceDep
     const reading = usage.success ? providerLimitsCodex(usage.data) : null;
 
     return reading && reading.windows.length > 0
-      ? { providerId, name: PROVIDER_LIMITS[providerId].name, ...reading, email: claims?.success ? claims.data['https://api.openai.com/profile'].email : null }
+      ? { ...providerLimitsEmpty(providerId, PROVIDER_LIMITS[providerId].name, 'oauth'), ...reading, email: claims?.success ? claims.data['https://api.openai.com/profile'].email : null }
       : null;
   };
 
-  const providerLimitsFresh = async (providerId: keyof typeof PROVIDER_LIMITS) => {
+  const providerLimitsFresh = async (providerId: string, read: ProviderTypes.ProviderLimitsReader) => {
     const cached = deps.limits.get(providerId) ?? { value: null, next: 0, wait: PROVIDER_LIMITS_EVERY_MS, reading: null };
 
     if (cached.reading) {
@@ -71,7 +72,7 @@ export async function providerQueryLimits(deps: ProviderTypes.ProviderServiceDep
       return;
     }
 
-    const reading = providerLimitsRead(providerId).then(
+    const reading = read().then(
       (value) => deps.limits.set(providerId, {
         value,
         next: Date.now() + PROVIDER_LIMITS_EVERY_MS,
@@ -90,14 +91,49 @@ export async function providerQueryLimits(deps: ProviderTypes.ProviderServiceDep
     await reading;
   };
 
-  const signedIn = PROVIDER_LIMITS_IDS
-    .filter((providerId) => runtime.getProviderAuthStatus(providerId).configured && runtime.isUsingOAuth(providerId));
+  const connected = runtime.getProviders().flatMap((provider) => {
+    const isOAuth = runtime.isUsingOAuth(provider.id);
+    const isConnected = runtime.getProviderAuthStatus(provider.id).configured && !(isOAuth && PROVIDER_OAUTH_MOVED.has(provider.id));
+    const plan = isOAuth ? PROVIDER_LIMITS_IDS.find((providerId) => providerId === provider.id) : undefined;
 
-  await Promise.all(signedIn.map(providerLimitsFresh));
+    return isConnected ? [{ provider, isOAuth, plan }] : [];
+  });
 
-  return signedIn.flatMap((providerId) => {
-    const value = deps.limits.get(providerId)?.value;
+  const providerBalanceRead = async (providerId: string, source: ProviderTypes.ProviderBalanceSource): Promise<ContractsTypes.ProviderLimits> => {
+    const token = (await runtime.getAuth(providerId))?.auth.apiKey;
 
-    return value ? [value] : [];
+    if (!token) {
+      throw new Errors.INTERNAL_ERROR({ internal: `${providerId} has no key to read its balance` });
+    }
+
+    const response = await fetch(source.url, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(PROVIDER_LIMITS_TIMEOUT_MS) });
+
+    if (!response.ok) {
+      throw new Errors.INTERNAL_ERROR({ internal: `${providerId} balance answered ${response.status}` });
+    }
+
+    return { ...providerLimitsEmpty(providerId, providerId, 'api_key'), balance: source.schema.parse(await response.json()) };
+  };
+
+  await Promise.all(connected.flatMap(({ provider, isOAuth, plan }) => {
+    if (plan) {
+      return [providerLimitsFresh(plan, async () => providerLimitsRead(plan))];
+    }
+
+    const source = isOAuth ? undefined : providerBalanceSources.get(provider.id);
+
+    return source ? [providerLimitsFresh(provider.id, async () => providerBalanceRead(provider.id, source))] : [];
+  }));
+
+  return connected.map(({ provider, isOAuth, plan }) => {
+    if (plan) {
+      return deps.limits.get(plan)?.value ?? providerLimitsEmpty(plan, PROVIDER_LIMITS[plan].name, 'oauth');
+    }
+
+    return {
+      ...providerLimitsEmpty(provider.id, PROVIDER_NAMES.get(provider.id) ?? provider.name, providerCredentialType(isOAuth)),
+      spend: { cost: 0, tokens: 0, calls: 0, priced: 0 },
+      balance: isOAuth ? null : deps.limits.get(provider.id)?.value?.balance ?? null,
+    };
   });
 }

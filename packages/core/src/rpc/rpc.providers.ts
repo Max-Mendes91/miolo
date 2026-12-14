@@ -15,7 +15,18 @@ export const providers = {
   }),
   disconnect: authedRouter.providers.disconnect.handler(async ({ context, input }) => context.providers.actions.disconnect(input)),
   models: authedRouter.providers.models.handler(({ context }) => context.providers.queries.models()),
-  limits: authedRouter.providers.limits.handler(async ({ context }) => context.providers.queries.limits()),
+  limits: authedRouter.providers.limits.handler(async ({ context }) => {
+    const limits = await context.providers.queries.limits();
+    const spend = context.bots.queries.providerSpend();
+
+    return limits.map((account) => {
+      const measure = spend.get(account.providerId);
+
+      return account.spend && measure
+        ? { ...account, spend: { cost: measure.cost, tokens: measure.tokens, calls: measure.calls, priced: measure.priced } }
+        : account;
+    });
+  }),
   detect: authedRouter.providers.detect.handler(async ({ context }) => context.providers.queries.detect()),
   setDefault: authedRouter.providers.setDefault.handler(({ context, input }) => {
     context.instances.actions.setDefaultModel(input);

@@ -4,7 +4,7 @@ import { homeLimitReset } from '../home/home.utils';
 import styles from './usage.module.css';
 
 export function UsageLimits() {
-  const limits = useProviderLimits();
+  const limits = useProviderLimits().filter((account) => account.windows.length > 0);
 
   return (
     <section className={styles.limits}>

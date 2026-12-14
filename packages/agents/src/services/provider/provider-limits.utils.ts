@@ -1,5 +1,6 @@
 import { providerLimitWindow } from '../../types/provider.types';
 import type * as ProviderTypes from '../../types/provider.types';
+import type * as ContractsTypes from '@miolo/contracts';
 
 function providerLimitsTitle(text: string): string {
   return text.replace(/[_-]+/g, ' ').trim().replace(/^./, (first) => first.toUpperCase());
@@ -72,3 +73,6 @@ export function providerLimitsCodex(usage: ProviderTypes.ProviderCodexUsage): Pr
   };
 }
 
+export function providerLimitsEmpty(providerId: string, name: string, credential: ContractsTypes.ProviderAuthType): ContractsTypes.ProviderLimits {
+  return { providerId, name, windows: [], models: [], email: null, plan: null, resets: null, credential, spend: null, balance: null };
+}

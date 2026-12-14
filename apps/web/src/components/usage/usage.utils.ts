@@ -23,7 +23,7 @@ export const USAGE_SOURCES = {
   other: 'Unattributed',
 } satisfies Record<UsageSource, string>;
 
-export function usageCost(usage: UsageMeasure): string {
+export function usageCost(usage: Pick<UsageMeasure, 'cost' | 'calls' | 'priced'>): string {
   if (!usage.priced) {
     return 'Unavailable';
   }

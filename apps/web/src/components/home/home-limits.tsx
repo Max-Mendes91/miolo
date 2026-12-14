@@ -3,23 +3,26 @@ import { useProviderLimits } from '../../hooks/use-provider-limits';
 import { chatContextLevel } from '../chat/chat.utils';
 import { HomeLimitsPanel } from './home-limits-panel';
 import styles from './home-limits.module.css';
-import { homeLimitsTop } from './home-limits.utils';
+import { homeLimitsOrder, homeLimitsTop } from './home-limits.utils';
 
 const HOME_LIMIT_RADII = { '5h': 13, week: 9 } as const;
 
 export function HomeLimits() {
-  const limits = useProviderLimits();
+  const limits = [...useProviderLimits()].sort(homeLimitsOrder);
 
   return limits.map((account) => {
     const top = homeLimitsTop(account);
+    const isRinged = account.windows.length > 0;
 
     return (
       <Popover key={account.providerId}>
         <PopoverTrigger asChild>
           <button
-            aria-label={`${account.name} plan: ${account.windows.map((window) => `${window.label} ${Math.round(window.usedPercent)} %`).join(', ')}`}
+            aria-label={isRinged
+              ? `${account.name} plan: ${account.windows.map((window) => `${window.label} ${Math.round(window.usedPercent)} %`).join(', ')}`
+              : `${account.name} usage`}
             className={styles.limit}
-            data-level={chatContextLevel(top / 100)}
+            data-level={isRinged ? chatContextLevel(top / 100) : undefined}
             type="button"
           >
             <svg
@@ -58,7 +61,7 @@ export function HomeLimits() {
                 );
               })}
             </svg>
-            <ProviderLogo providerId={account.providerId} size={12} />
+            <ProviderLogo providerId={account.providerId} size={isRinged ? 12 : 16} />
           </button>
         </PopoverTrigger>
         <PopoverContent
