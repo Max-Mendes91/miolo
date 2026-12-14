@@ -2,6 +2,14 @@
 
 Changes people who use Miolo will notice, newest first.
 
+## 0.1.60
+
+- **Usage for every model you connect.** The home bar now shows every connected provider, not only Claude
+  and ChatGPT sign-ins. Subscriptions keep their 5-hour and weekly rings. Any other provider shows its logo;
+  click it to see what your bots spent with it in the last 30 days, and the balance left for OpenRouter,
+  DeepSeek, Moonshot and Vercel AI Gateway. "All usage" lists them all.
+- **GPT-6.3 Astra.** OpenAI's new model can be picked with a ChatGPT sign-in or an OpenAI API key.
+
 ## 0.1.59
 
 - **Bots keep their drafts apart.** What a bot makes on the way (attempts, downloads, temporary files) now
