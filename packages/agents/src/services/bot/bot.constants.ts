@@ -322,3 +322,7 @@ export const BOT_PROVIDER_SPEND_DAYS = 30;
 export const BOT_PROVIDER_SPEND_EVERY_MS = 5 * 60_000;
 export const BOT_USAGE_STORAGE_PAGE = 256;
 export const BOT_USAGE_MEASURES = ['calls', 'tokens', 'input', 'output', 'cacheRead', 'cacheWrite', 'cost', 'priced'] as const;
+
+export const BOT_GLOBAL_INSTRUCTIONS_HEADING = '# The owner\'s instructions for every bot';
+
+export const BOT_GLOBAL_INSTRUCTIONS_ORDER = 'If your own instructions below disagree with these, follow your own.';

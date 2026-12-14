@@ -8,7 +8,7 @@ import { VIDEO_PROMPT } from '../video/video.constants';
 import { WEB_READ_PROMPT } from '../web-read/web-read.constants';
 import { WEB_SEARCH_PROMPT } from '../web-search/web-search.constants';
 import { botResourcesMioloOn } from './bot-resources.utils';
-import { BOT_ARTIFACT_PROMPT, BOT_CONDUCT_GUIDE, BOT_MIOLO_RULES, BOT_MODULE_BUILD_PROMPT, BOT_MODULE_FIX_PROMPT, BOT_PLAN_FIRST, BOT_SPACE_BUILD_PROMPT, BOT_TASTE_OFF, BOT_TASTE_SKILL, BOT_TEAMWORK, BOT_WORK_STYLE } from './bot.constants';
+import { BOT_ARTIFACT_PROMPT, BOT_CONDUCT_GUIDE, BOT_GLOBAL_INSTRUCTIONS_HEADING, BOT_GLOBAL_INSTRUCTIONS_ORDER, BOT_MIOLO_RULES, BOT_MODULE_BUILD_PROMPT, BOT_MODULE_FIX_PROMPT, BOT_PLAN_FIRST, BOT_SPACE_BUILD_PROMPT, BOT_TASTE_OFF, BOT_TASTE_SKILL, BOT_TEAMWORK, BOT_WORK_STYLE } from './bot.constants';
 import type * as BotTypes from '../../types/bot.types';
 import type * as PiDurableTypes from '@earendil-works/pi-durable';
 
@@ -43,6 +43,7 @@ export function botAgent(
       BOT_TEAMWORK,
       target.planFirst ? BOT_PLAN_FIRST : '',
       instructionFiles,
+      target.globalInstructions ? `${BOT_GLOBAL_INSTRUCTIONS_HEADING}\n${target.globalInstructions}\n${BOT_GLOBAL_INSTRUCTIONS_ORDER}` : '',
       target.instructions.trim(),
       '# Your space',
       target.instanceId === BOT_NO_SPACE

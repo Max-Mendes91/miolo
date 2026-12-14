@@ -46,6 +46,7 @@ export function instanceQueryBot(deps: InstanceTypes.InstanceServiceDeps, params
     fallback: values.fallback ?? undefined,
     thinking: values.thinking ?? undefined,
     instructions: values.instructions,
+    globalInstructions: values.globalInstructions ? deps.state.config.botInstructions.trim() : '',
     permission: values.permission,
     whenBusy: values.whenBusy,
     alwaysAllow: values.alwaysAllow,

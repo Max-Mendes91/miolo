@@ -146,6 +146,9 @@ export function makeInstanceService(deps: InstanceTypes.InstanceServiceDeps) {
       browserHome: (browserHome: string) => {
         instanceSave(deps, { ...deps.state.config, browserHome });
       },
+      botInstructions: (botInstructions: string) => {
+        instanceSave(deps, { ...deps.state.config, botInstructions });
+      },
       notices: (notices: ContractsTypes.SystemNotices) => {
         instanceSave(deps, { ...deps.state.config, notices });
       },
@@ -252,6 +255,11 @@ export function makeInstanceService(deps: InstanceTypes.InstanceServiceDeps) {
       backgroundModel: () => deps.state.config.backgroundModel ?? null,
       closeMemory: () => deps.state.config.closeMemory ?? 'ask',
       browserHome: () => deps.state.config.browserHome ?? null,
+      botInstructions: () => {
+        const bots = [...deps.state.config.instances.flatMap((instance) => Object.values(instance.bots)), ...Object.values(deps.state.config.bots)];
+
+        return { text: deps.state.config.botInstructions, used: bots.filter((bot) => bot.globalInstructions).length, total: bots.length };
+      },
       brainLook: () => deps.state.config.brainLook ?? BRAIN_LOOK_DEFAULT,
       voice: () => deps.state.config.voice ?? { key: VOICE_KEY },
       webSearchSource: (): ContractsTypes.WebSearchSource => deps.state.config.webSearch?.source ?? 'model',

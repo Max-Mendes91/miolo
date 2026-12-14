@@ -174,6 +174,9 @@ sense only once says `single` in `module.ts`. Spaces are added, turned off and r
   them.
 - **Working together**: a bot can ask or message another bot, notify the owner, start subagents, and
   create or change bots (always asking the owner).
+- **Instructions for every bot**: one text in Settings → Bots, kept in `miolo.json`, that every bot
+  reads after Miolo's own rules and before its own instructions, which win when they disagree. On for
+  every bot, with a switch per bot; bots never save what it says as a memory (2026-12-14).
 - **Instructions and skills**: each bot's own, set in the window, plus a shared library: the user's
   `~/.agents` folder and pi's agent folder (skills, instruction file, plugins, MCP). Each bot takes
   none, a list or all of the shared skills; a list by default, since every skill costs every turn.

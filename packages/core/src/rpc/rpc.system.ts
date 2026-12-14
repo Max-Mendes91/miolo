@@ -27,6 +27,12 @@ export const system = {
   browserHome: authedRouter.system.browserHome.handler(({ context, input }) => {
     context.system.actions.browserHome(input);
   }),
+  botInstructions: {
+    get: authedRouter.system.botInstructions.get.handler(({ context }) => context.instances.queries.botInstructions()),
+    set: authedRouter.system.botInstructions.set.handler(({ context, input }) => {
+      context.instances.actions.botInstructions(input.text);
+    }),
+  },
   notices: authedRouter.system.notices.handler(({ context, input }) => {
     context.system.actions.notices(input);
   }),

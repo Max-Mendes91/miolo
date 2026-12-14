@@ -6,7 +6,7 @@ export const SETTING_LINK_PAGES = {
   face: { title: 'Look', about: 'the bot\'s name, face and colour' },
   model: { title: 'Model', about: 'which AI model it uses and how hard it thinks' },
   backup: { title: 'Backup model', about: 'the model it falls back to when the main one fails' },
-  instructions: { title: 'Instructions', about: 'its standing instructions, the owner\'s lasting rules' },
+  instructions: { title: 'Instructions', about: 'its standing instructions, the owner\'s lasting rules, and whether it reads the instructions for every bot' },
   memories: { title: 'Memories', about: 'what it remembers about the owner, and the skills it learned' },
   skills: { title: 'Skills', about: 'which shared skills it may use' },
   spaces: { title: 'Spaces it looks after', about: 'other spaces this bot manages' },

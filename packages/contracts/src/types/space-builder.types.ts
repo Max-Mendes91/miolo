@@ -21,6 +21,7 @@ export const SPACE_BUILDER: BotSettings = {
   fallback: null,
   thinking: null,
   instructions: SPACE_BUILDER_INSTRUCTIONS,
+  globalInstructions: true,
   permission: 'ask',
   whenBusy: 'followUp',
   alwaysAllow: [],

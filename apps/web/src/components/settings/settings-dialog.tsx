@@ -1,5 +1,5 @@
 import { Dialog, DialogContent, Skeleton } from '@miolo/ui';
-import { Bot, Database, Info, KeyRound, LayoutGrid, Link2, Mic, PanelRight, Settings, Smartphone, StickyNote, X } from 'lucide-react';
+import { Bot, BotMessageSquare, Database, Info, KeyRound, LayoutGrid, Link2, Mic, PanelRight, Settings, Smartphone, StickyNote, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { rpc } from '../../services/rpc/rpc.client';
 import { DialogExpand } from '../dialog/dialog-expand';
@@ -8,6 +8,7 @@ import styles from '../dialog/dialog.module.css';
 import { SettingsAbout } from './settings-about';
 import { SettingsAccounts } from './settings-accounts';
 import { SettingsAi } from './settings-ai';
+import { SettingsBots } from './settings-bots';
 import { SettingsDock } from './settings-dock';
 import { SettingsGeneral } from './settings-general';
 import { SettingsModules } from './settings-modules';
@@ -23,6 +24,7 @@ const SETTINGS_TABS = [
   { id: 'general', label: 'General', icon: Settings, note: 'This computer\'s Miolo.' },
   { id: 'spaces', label: 'Spaces', icon: LayoutGrid, note: 'Everything Miolo looks after. Each has its own settings and bots.' },
   { id: 'accounts', label: 'Accounts', icon: Link2, note: 'Outside accounts your spaces read, such as mail, calendars and files. Kept on this computer only.' },
+  { id: 'bots', label: 'Bots', icon: BotMessageSquare, note: 'Every bot reads this before its own instructions. A bot\'s own instructions win when they disagree.' },
   { id: 'ai', label: 'AI', icon: KeyRound, note: 'The models your bots think with. Kept on this computer only.' },
   { id: 'dock', label: 'Dock', icon: PanelRight, note: 'Your bots along the border of the screen, floating over other apps, even with this window closed.' },
   { id: 'notes', label: 'Notes', icon: StickyNote, note: 'Your own notes, written by hand. Nothing here calls a model.' },
@@ -101,6 +103,7 @@ export function SettingsDialog({ instances, isAtStorage, onClose, onChanged, onO
               <h2 className={styles.title}>{tab.label}</h2>
               <p className={styles.text}>{tab.note}</p>
             </div>
+            {tabId === 'bots' ? <SettingsBots /> : null}
             {tabId === 'ai' ? <SettingsAi /> : null}
             {tabId === 'voice' ? <SettingsVoice /> : null}
             {tabId === 'phone' ? <SettingsPhone /> : null}

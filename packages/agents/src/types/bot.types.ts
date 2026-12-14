@@ -50,6 +50,7 @@ export interface BotTarget {
   fallback?: ContractsTypes.BotModel;
   thinking?: ContractsTypes.BotThinking;
   instructions: string;
+  globalInstructions: string;
   permission: ContractsTypes.BotPermission;
   whenBusy: ContractsTypes.BotWhenBusy;
   alwaysAllow: string[];
