@@ -75,6 +75,7 @@ export function PanelBotNew({ instanceId, module, spaceLabel, bots, onCreated }:
         fallback: null,
         thinking: null,
         instructions: '',
+        globalInstructions: true,
         ...PANEL_BOT_DEFAULTS,
         ...suggested,
         permission: suggested?.permission ?? BOT_NEW_PERMISSION,

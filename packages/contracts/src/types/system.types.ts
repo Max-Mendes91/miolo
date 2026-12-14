@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { BOT_GLOBAL_INSTRUCTIONS_MAX } from './bot.types';
 import { dockSettings } from './dock.types';
 import { noteQuickSettings } from './note.types';
 
@@ -55,6 +56,18 @@ export const SYSTEM_BROWSER_HOME = 'https://www.google.com';
 export const systemBrowserHomeInput = z.object({ url: z.url({ protocol: /^https?$/u }) });
 
 export type SystemBrowserHomeInput = z.infer<typeof systemBrowserHomeInput>;
+
+export const systemBotInstructions = z.object({
+  text: z.string(),
+  used: z.number().int(),
+  total: z.number().int(),
+});
+
+export type SystemBotInstructions = z.infer<typeof systemBotInstructions>;
+
+export const systemBotInstructionsInput = z.object({ text: z.string().max(BOT_GLOBAL_INSTRUCTIONS_MAX) });
+
+export type SystemBotInstructionsInput = z.infer<typeof systemBotInstructionsInput>;
 
 export const systemStartInput = z.object({ on: z.boolean() });
 

@@ -137,6 +137,7 @@ export const configSchema = z.object({
   welcomedAt: z.number().optional(),
   welcomeStartedAt: z.number().optional(),
   browserHome: z.url({ protocol: /^https?$/u }).optional(),
+  botInstructions: z.string().default(''),
   notices: systemNotices.optional(),
   dock: dockSettings.optional().catch(undefined),
   quickNote: noteQuickSettings.optional().catch(undefined),

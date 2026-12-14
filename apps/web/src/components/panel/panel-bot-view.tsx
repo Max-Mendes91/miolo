@@ -58,6 +58,21 @@ export function PanelBotView({ view, instanceId, learning, botId, values, models
             onCommit={(instructions) => change({ instructions })}
           />
         </div>
+        <label className={styles.row}>
+          <span className={styles.rowText}>
+            <span className={styles.rowTitle}>Use the instructions for every bot</span>
+            <span className={styles.rowNote}>Written once in Settings, Bots. Its own instructions above win when they disagree.</span>
+          </span>
+          <input
+            aria-checked={values.globalInstructions}
+            aria-label="Use the instructions for every bot"
+            checked={values.globalInstructions}
+            className={styles.switch}
+            role="switch"
+            type="checkbox"
+            onChange={(event) => change({ globalInstructions: event.target.checked })}
+          />
+        </label>
       </div>
     );
   }

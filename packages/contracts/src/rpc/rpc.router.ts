@@ -67,13 +67,12 @@ import {
 import { brainGraph, brainReadInput, brainReadResult } from '../types/brain.types';
 import { browserAnswer, browserChangeResult, browserJob } from '../types/browser.types';
 import { cardData, cardFrame, cardRunInput, cardRunResult } from '../types/card.types';
-import { dockChange } from '../types/dock.types';
 import { instanceAddInput, instanceChangeResult, instanceColourInput, instanceEnableInput, instanceExportInput, instanceExportResult, instanceFolderInput, instanceImportInput, instanceList, instancePeekInput, instancePlaceInput, instanceRefreshInput, instanceRenameInput, instanceSummary, instanceTarget, instanceTintInput } from '../types/instance.types';
 import { judgeInput, judgeRules, judgeSaveResult, judgeState } from '../types/judge.types';
 import { mediaChangeResult, mediaData, mediaList, mediaSaved, mediaTarget } from '../types/media.types';
 import { memoryChangeResult, memoryGiveBackInput, memoryList, memoryRemoveInput, memorySaveInput, memoryTarget } from '../types/memory.types';
 import { moduleChangeResult, moduleExampleInput, moduleFolderInput, moduleInstallInput, moduleInstallResult, moduleList, moduleLogs, moduleLogsInput, moduleLookRequest, moduleLookResultInput, moduleReloadResult, moduleStatus, moduleTarget, moduleUpdateCheckResult, moduleViews } from '../types/module.types';
-import { note, noteChangeResult, noteImage, noteImageInput, noteList, noteListInput, notePinInput, noteQuickChange, noteSaveInput, noteTarget } from '../types/note.types';
+import { note, noteChangeResult, noteImage, noteImageInput, noteList, noteListInput, notePinInput, noteSaveInput, noteTarget } from '../types/note.types';
 import { outsideBotList, outsideReadInput, outsideReadResult, outsideSendInput, outsideSendResult, outsideSetup, outsideWaitInput, outsideWaitResult } from '../types/outside.types';
 import { phoneDeviceTarget, phoneOnInput, phonePair, phonePushInput, phonePushMute, phonePushState, phoneStatus } from '../types/phone.types';
 import { providerDetectedList } from '../types/provider-detect.types';
@@ -82,7 +81,7 @@ import { routine, routineBot, routineChangeResult, routineCreate, routineList, r
 import { secretSetInput, secretSetResult } from '../types/secret.types';
 import { settingsChoices, settingsChoicesTarget, settingsGetResult, settingsSchemaResult, settingsSetInput, settingsSetResult, settingsTarget } from '../types/settings.types';
 import { signInChangeResult, signInOptions, signInSession, signInStartInput, signInTarget } from '../types/signin.types';
-import { systemBrowserHomeInput, systemChangeResult, systemFreed, systemInfo, systemNotices, systemOpenFileInput, systemOpenInput, systemStartInput, systemStorage, systemStorageInput } from '../types/system.types';
+import { systemFreed } from '../types/system.types';
 import { terminalChangeResult, terminalFrame, terminalList, terminalOpenInput, terminalResizeInput, terminalSummary, terminalTarget, terminalWriteInput } from '../types/terminal.types';
 import { todo, todoCreate, todoGroups, todoList, todoReorder, todoTarget, todoUpdate } from '../types/todo.types';
 import { trashChangeResult, trashList, trashTarget } from '../types/trash.types';
@@ -93,6 +92,7 @@ import { welcomeChangeResult, welcomeState } from '../types/welcome.types';
 import { workflow, workflowAnswerInput, workflowChangeResult, workflowEventSources, workflowList, workflowRun, workflowRunInput, workflowRunList, workflowSaveInput, workflowState, workflowTarget, workflowTestSaveInput, workflowTestTarget } from '../types/workflow.types';
 import { backupContract } from './rpc.backup';
 import { ocAuth, ocFind, ocWrite } from './rpc.bases';
+import { systemContract } from './rpc.system';
 
 export const RPC_SOCKET_PATH = '/rpc-socket';
 
@@ -189,21 +189,7 @@ export const contract = {
     resize: ocWrite.input(terminalResizeInput).output(terminalChangeResult),
     close: ocWrite.input(terminalTarget).output(terminalChangeResult),
   },
-  system: {
-    openUrl: ocWrite.input(systemOpenInput).output(systemChangeResult),
-    openFile: ocWrite.input(systemOpenFileInput).output(systemChangeResult),
-    info: ocAuth.output(systemInfo),
-    ping: ocAuth.output(systemChangeResult),
-    openFolder: ocAuth.output(systemChangeResult),
-    startAtLogin: ocWrite.input(systemStartInput).output(systemChangeResult),
-    browserHome: ocWrite.input(systemBrowserHomeInput).output(systemChangeResult),
-    customModules: ocWrite.input(systemStartInput).output(systemChangeResult),
-    notices: ocWrite.input(systemNotices).output(systemChangeResult),
-    dock: ocWrite.input(dockChange).output(systemChangeResult),
-    quickNote: ocWrite.input(noteQuickChange).output(systemChangeResult),
-    storage: ocFind.input(systemStorageInput).output(systemStorage),
-    cacheClear: ocWrite.output(systemFreed),
-  },
+  system: systemContract,
   welcome: {
     state: ocAuth.output(welcomeState),
     start: ocAuth.output(welcomeChangeResult),

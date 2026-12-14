@@ -29,6 +29,8 @@ export const BOT_INHERIT = ['skills', 'agentsFile', 'mcp', 'plugins'] as const;
 
 export const BOT_NO_SPACE = '~';
 
+export const BOT_GLOBAL_INSTRUCTIONS_MAX = 4096;
+
 export const BOT_MAIN_CONVERSATION_ID = 1;
 
 export const BOT_SKILL_LEARNING = ['off', 'ask', 'auto'] as const;
@@ -532,6 +534,7 @@ export const botSettings = z.object({
   fallback: botModel.nullable(),
   thinking: z.enum(BOT_THINKING).nullable(),
   instructions: z.string(),
+  globalInstructions: z.boolean().default(true),
   permission: z.enum(BOT_PERMISSIONS).default('ask'),
   whenBusy: z.enum(BOT_WHEN_BUSY).default('followUp'),
   alwaysAllow: z.array(z.string().min(1).max(200)).max(200).default([]),

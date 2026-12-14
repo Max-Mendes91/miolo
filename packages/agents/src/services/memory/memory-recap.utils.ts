@@ -131,6 +131,7 @@ async function memoryRecapPropose(
     messages: [{
       role: 'user',
       content: [
+        target.globalInstructions ? `<owner_instructions>\n${target.globalInstructions}\n</owner_instructions>` : '',
         `<memories>${shown}</memories>`,
         learned ? `<learned_skills>${JSON.stringify({ skills: learned.skills.map(({ slug, name, description }) => ({ slug, name, description })), declined: learned.declined })}</learned_skills>` : '',
         `<chat>\n${learned && steps ? `${chat}\n\n${steps}` : chat}\n</chat>`,
