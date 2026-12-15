@@ -1,5 +1,6 @@
 import { phonePushSubscription } from '@miolo/contracts';
 import { z } from 'zod';
+import type { PhonePushSubscription } from '@miolo/contracts';
 
 const phoneStoredDevice = z.object({
   deviceId: z.string(),
@@ -46,6 +47,7 @@ export interface PhoneState {
   problem: string | null;
   problemLink: string | null;
   codes: Map<string, number>;
+  pushTestAfter: Map<string, number>;
 }
 
 export interface PhoneRun {
@@ -74,4 +76,18 @@ export interface PhonePushNotice {
   url: string;
   tag: string;
   bot: string | null;
+  faceIndex?: number;
+}
+
+export type PhoneStoredDevice = PhoneFile['devices'][number];
+
+export type PhonePushTestTarget =
+  | { via: 'phone'; key: string }
+  | { via: 'desktop'; deviceId: string };
+
+export interface PhonePushDelivery {
+  subscription: PhonePushSubscription;
+  payload: string;
+  ttl: number;
+  timeout?: number;
 }

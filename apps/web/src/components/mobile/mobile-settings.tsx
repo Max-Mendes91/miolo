@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { pushCanAsk, pushIsInstalled, pushTurnOff, pushTurnOn } from '../../services/push/push.utils';
 import { rpc } from '../../services/rpc/rpc.client';
+import { SettingsPhoneTest } from '../settings/settings-phone-test';
 import sheet from './mobile-bot-sheet.module.css';
 import styles from './mobile-home.module.css';
 import { MobileLinePill } from './mobile-line';
 
 export function MobileSettings() {
   const [isOn, setIsOn] = useState<boolean | null>(null);
+  const [changing, setChanging] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [version, setVersion] = useState<string | null>(null);
   const canAsk = pushCanAsk();
@@ -18,6 +20,7 @@ export function MobileSettings() {
   }, []);
 
   const turn = async (on: boolean) => {
+    setChanging(true);
     setProblem(null);
     setIsOn(on);
 
@@ -31,6 +34,8 @@ export function MobileSettings() {
     } catch (error) {
       setIsOn(!on);
       setProblem(`Notifications could not be changed: ${error instanceof Error ? error.message : String(error)}`);
+    } finally {
+      setChanging(false);
     }
   };
 
@@ -57,12 +62,32 @@ export function MobileSettings() {
             aria-label="Notifications on this phone"
             checked={isOn === true}
             className={sheet.switch}
-            disabled={!canAsk || isOn === null}
+            disabled={!canAsk || isOn === null || changing}
             role="switch"
             type="checkbox"
             onChange={(event) => void turn(event.target.checked)}
           />
         </label>
+        {canAsk ? (
+          <div className={sheet.row}>
+            <SettingsPhoneTest
+              disabled={isOn !== true || changing}
+              onSend={async () => {
+                if (Notification.permission !== 'granted') {
+                  return 'not-enabled';
+                }
+
+                const result = await rpc.phone.pushTest();
+
+                if (result === 'not-enabled') {
+                  setIsOn(false);
+                }
+
+                return result;
+              }}
+            />
+          </div>
+        ) : null}
       </div>
       {problem ? <p className={sheet.failure}>{problem}</p> : null}
       <p className={sheet.more}>Everything else is changed on the computer, in Settings.{version ? ` Miolo ${version}.` : ''}</p>

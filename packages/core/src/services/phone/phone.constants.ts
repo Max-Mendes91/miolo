@@ -21,3 +21,9 @@ export const PHONE_CLI_ENV = 'TAILSCALE_BE_CLI';
 export const PHONE_PUSH_SUBJECT = 'mailto:push@miolo.invalid';
 
 export const PHONE_PUSH_TTL_S = 6 * 60 * 60;
+
+export const PHONE_TEST_COOLDOWN_MS = 15_000;
+
+export const PHONE_TEST_TIMEOUT_MS = 10_000;
+
+export const PHONE_TEST_TTL_S = 60;

@@ -74,7 +74,7 @@ import { memoryChangeResult, memoryGiveBackInput, memoryList, memoryRemoveInput,
 import { moduleChangeResult, moduleExampleInput, moduleFolderInput, moduleInstallInput, moduleInstallResult, moduleList, moduleLogs, moduleLogsInput, moduleLookRequest, moduleLookResultInput, moduleReloadResult, moduleStatus, moduleTarget, moduleUpdateCheckResult, moduleViews } from '../types/module.types';
 import { note, noteChangeResult, noteImage, noteImageInput, noteList, noteListInput, notePinInput, noteSaveInput, noteTarget } from '../types/note.types';
 import { outsideBotList, outsideReadInput, outsideReadResult, outsideSendInput, outsideSendResult, outsideSetup, outsideWaitInput, outsideWaitResult } from '../types/outside.types';
-import { phoneDeviceTarget, phoneOnInput, phonePair, phonePushInput, phonePushMute, phonePushState, phoneStatus } from '../types/phone.types';
+import { phoneDeviceTarget, phoneOnInput, phonePair, phonePushInput, phonePushMute, phonePushState, phonePushTestResult, phoneStatus } from '../types/phone.types';
 import { providerDetectedList } from '../types/provider-detect.types';
 import { providerAnswerInput, providerChangeResult, providerCloseMemoryInput, providerConnectInput, providerDefaultInput, providerLimitList, providerList, providerModelList, providerPiLogins, providerPiLoginsInput, providerSession, providerSessionTarget, providerTarget } from '../types/provider.types';
 import { routine, routineBot, routineChangeResult, routineCreate, routineList, routineTarget, routineUpdate } from '../types/routine.types';
@@ -145,6 +145,8 @@ export const contract = {
     push: ocAuth.output(phonePushState),
     pushSet: ocAuth.input(phonePushInput).output(phonePushState),
     pushMute: ocAuth.input(phonePushMute).output(phonePushState),
+    pushTest: ocAuth.output(phonePushTestResult),
+    pushTestDevice: ocWrite.input(phoneDeviceTarget).output(phonePushTestResult),
   },
   trash: {
     list: ocAuth.output(trashList),

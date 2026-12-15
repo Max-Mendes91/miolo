@@ -50,6 +50,8 @@ function serviceWebFiles(): { name: string; path: string }[] {
     ...fontFiles(),
     { name: 'icon-192.png', path: join(SERVICE_ICONS, 'icon-192.png') },
     { name: 'icon-512.png', path: join(SERVICE_ICONS, 'icon-512.png') },
+    { name: 'notification-badge.png', path: join(SERVICE_ICONS, 'notification-badge.png') },
+    { name: 'notification-faces.png', path: join(SERVICE_ICONS, 'notification-faces.png') },
     { name: 'sw.js', path: join(SERVICE_ICONS, 'sw.js') },
   ];
 }

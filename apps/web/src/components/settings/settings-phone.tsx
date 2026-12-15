@@ -2,6 +2,7 @@ import { Button, Skeleton } from '@miolo/ui';
 import { useEffect, useState } from 'react';
 import { rpc } from '../../services/rpc/rpc.client';
 import styles from '../dialog/dialog.module.css';
+import { SettingsPhoneTest } from './settings-phone-test';
 import phoneStyles from './settings-phone.module.css';
 import type { PhonePair, PhoneStatus } from '@miolo/contracts';
 
@@ -158,11 +159,22 @@ export function SettingsPhone() {
       {status.devices.length > 0 ? (
         <div className={styles.rows}>
           {status.devices.map((device) => (
-            <div className={styles.rowItem} key={device.deviceId}>
+            <div className={`${styles.rowItem} ${phoneStyles.device}`} key={device.deviceId}>
               <span className={styles.rowText}>
                 {device.name}
                 <span>{`Connected ${new Date(device.pairedAt).toLocaleDateString()} · last seen ${new Date(device.lastSeenAt).toLocaleDateString()}`}</span>
+                {!device.pushEnabled ? <span>Enable notifications in Settings on this phone.</span> : null}
               </span>
+              <SettingsPhoneTest
+                disabled={!status.isOn}
+                onSend={async () => {
+                  const result = await rpc.phone.pushTestDevice({ deviceId: device.deviceId });
+
+                  void rpc.phone.status().then(setStatus, () => undefined);
+
+                  return result;
+                }}
+              />
               <Button
                 size="sm"
                 variant="secondary"

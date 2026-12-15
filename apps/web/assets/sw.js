@@ -80,16 +80,71 @@ self.addEventListener('fetch', (event) => {
   }
 });
 
+const NOTICE_ICON = '/icon-192.png';
+
+const NOTICE_FACE_TILE = 128;
+
+const NOTICE_FACE_TIMEOUT_MS = 1500;
+
+// The PNG sheet uses BOT_BODIES as rows and BOT_COLORS as columns.
+async function noticeIcon(faceIndex) {
+  if (!Number.isInteger(faceIndex) || faceIndex < 0 || typeof OffscreenCanvas !== 'function') {
+    return NOTICE_ICON;
+  }
+
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), NOTICE_FACE_TIMEOUT_MS);
+
+  try {
+    const response = await fetch('/notification-faces.png', { signal: abort.signal });
+
+    if (!response.ok) {
+      return NOTICE_ICON;
+    }
+
+    const sheet = await createImageBitmap(await response.blob());
+
+    try {
+      const size = NOTICE_FACE_TILE;
+      const columns = sheet.width / size;
+      const rows = sheet.height / size;
+      const canvas = new OffscreenCanvas(size, size);
+      const context = canvas.getContext('2d');
+
+      if (!context || !Number.isInteger(columns) || !Number.isInteger(rows) || faceIndex >= columns * rows) {
+        return NOTICE_ICON;
+      }
+
+      context.drawImage(sheet, faceIndex % columns * size, Math.floor(faceIndex / columns) * size, size, size, 0, 0, size, size);
+
+      const png = await canvas.convertToBlob({ type: 'image/png' });
+      let data = '';
+
+      for (const byte of new Uint8Array(await png.arrayBuffer())) {
+        data += String.fromCharCode(byte);
+      }
+
+      return `data:image/png;base64,${  btoa(data)}`;
+    } finally {
+      sheet.close();
+    }
+  } catch {
+    return NOTICE_ICON;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 self.addEventListener('push', (event) => {
   const notice = event.data ? event.data.json() : { title: 'Miolo', body: '', url: '/?mobile', tag: 'miolo' };
 
-  event.waitUntil(self.registration.showNotification(notice.title, {
+  event.waitUntil(noticeIcon(notice.bot ? notice.faceIndex : null).then((icon) => self.registration.showNotification(notice.title, {
     body: notice.body,
     tag: notice.tag,
-    icon: '/icon-192.png',
-    badge: '/icon-192.png',
+    icon,
+    badge: '/notification-badge.png',
     data: { url: notice.url },
-  }));
+  })));
 });
 
 self.addEventListener('notificationclick', (event) => {
