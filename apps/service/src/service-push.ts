@@ -1,3 +1,4 @@
+import { BOT_BODIES, BOT_COLORS } from '@miolo/contracts';
 import { SERVICE_PUSH_DRAFTS_TAG, SERVICE_PUSH_EVERY_MS, SERVICE_PUSH_JOB_MS } from './service.constants';
 import type { ServicePushNotice, ServicePushParams } from './types/service.types';
 
@@ -42,13 +43,16 @@ export function servicePush({ list, send }: ServicePushParams) {
 
       for (const bot of instance.bots) {
         const key = `${instance.id}/${bot.id}`;
+        const body = BOT_BODIES.indexOf(bot.face.body);
+        const color = BOT_COLORS.indexOf(bot.face.color);
+        const faceIndex = body < 0 || color < 0 ? undefined : body * BOT_COLORS.length + color;
         const since = seen.busySince.get(key);
 
         if (bot.on && bot.asking) {
           asking.add(key);
 
           if (!seen.asking.has(key)) {
-            notices.push(servicePushNotice(`${bot.name} asks you`, 'Open the chat to answer.', servicePushLink(instance.id, bot.id), `ask:${key}`, key));
+            notices.push({ ...servicePushNotice(`${bot.name} asks you`, 'Open the chat to answer.', servicePushLink(instance.id, bot.id), `ask:${key}`, key), faceIndex });
           }
         }
 
@@ -58,7 +62,7 @@ export function servicePush({ list, send }: ServicePushParams) {
           heavy.add(told);
 
           if (!seen.heavy.has(told)) {
-            notices.push(servicePushNotice(`${bot.name} keeps ${(bot.heavyDrafts / 1024 ** 3).toFixed(1)} GB of drafts`, 'Clean them on a computer, in its settings under Files.', servicePushLink(instance.id, bot.id), `${SERVICE_PUSH_DRAFTS_TAG}${key}`, key));
+            notices.push({ ...servicePushNotice(`${bot.name} keeps ${(bot.heavyDrafts / 1024 ** 3).toFixed(1)} GB of drafts`, 'Clean them on a computer, in its settings under Files.', servicePushLink(instance.id, bot.id), `${SERVICE_PUSH_DRAFTS_TAG}${key}`, key), faceIndex });
           }
         }
 
@@ -70,7 +74,7 @@ export function servicePush({ list, send }: ServicePushParams) {
           seen.busySince.delete(key);
 
           if (now - since >= SERVICE_PUSH_JOB_MS && !bot.asking) {
-            notices.push(servicePushNotice(`${bot.name} finished`, 'Open the chat to see what it did.', servicePushLink(instance.id, bot.id), `done:${key}`, key));
+            notices.push({ ...servicePushNotice(`${bot.name} finished`, 'Open the chat to see what it did.', servicePushLink(instance.id, bot.id), `done:${key}`, key), faceIndex });
           }
         }
       }

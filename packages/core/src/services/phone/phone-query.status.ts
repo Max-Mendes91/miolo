@@ -28,11 +28,12 @@ export async function phoneQueryStatus(state: PhoneState): Promise<PhoneStatus> 
     address: state.file.isOn && state.dnsName && state.file.httpsPort ? phoneAddress(state.dnsName, state.file.httpsPort) : null,
     problem: state.problem,
     problemLink: state.problemLink,
-    devices: state.file.devices.map(({ deviceId, name, pairedAt, lastSeenAt }) => ({
+    devices: state.file.devices.map(({ deviceId, name, pairedAt, lastSeenAt, push }) => ({
       deviceId,
       name,
       pairedAt,
       lastSeenAt,
+      pushEnabled: push !== null,
     })),
   };
 }

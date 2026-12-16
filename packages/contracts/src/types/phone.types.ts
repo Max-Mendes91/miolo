@@ -5,6 +5,7 @@ export const phoneDevice = z.object({
   name: z.string(),
   pairedAt: z.number(),
   lastSeenAt: z.number(),
+  pushEnabled: z.boolean(),
 });
 
 export const phoneStatus = z.object({
@@ -38,6 +39,10 @@ export const phonePushState = z.object({
   isOn: z.boolean(),
   muted: z.array(z.string()),
 });
+
+export const phonePushTestResult = z.enum(['accepted', 'not-enabled', 'rate-limited', 'failed']);
+
+export type PhonePushTestResult = z.infer<typeof phonePushTestResult>;
 
 export const phonePushMute = z.object({ bot: z.string().min(1).max(300), isMuted: z.boolean() });
 

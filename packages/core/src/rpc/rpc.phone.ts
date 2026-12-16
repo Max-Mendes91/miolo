@@ -8,6 +8,16 @@ export const phone = {
   pair: windowRouter.phone.pair.handler(async ({ context }) => context.phone.actions.pair()),
   remove: windowRouter.phone.remove.handler(async ({ context, input }) => context.phone.actions.remove(input)),
   push: authedRouter.phone.push.handler(({ context }) => context.phone.queries.push(rpcDevice(context.reqHeaders ?? new Headers()))),
+  pushTest: authedRouter.phone.pushTest.handler(({ context }) => {
+    const key = rpcDevice(context.reqHeaders ?? new Headers());
+
+    if (!key) {
+      throw new Errors.UNAUTHORIZED();
+    }
+
+    return context.phone.actions.pushTest({ via: 'phone', key });
+  }),
+  pushTestDevice: windowRouter.phone.pushTestDevice.handler(({ context, input }) => context.phone.actions.pushTest({ via: 'desktop', ...input })),
   pushMute: authedRouter.phone.pushMute.handler(({ context, input }) => {
     const key = rpcDevice(context.reqHeaders ?? new Headers());
 

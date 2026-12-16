@@ -4,6 +4,7 @@ import { phoneActionPushKey } from './phone-action.push-key';
 import { phoneActionPushMute } from './phone-action.push-mute';
 import { phoneActionPushSend } from './phone-action.push-send';
 import { phoneActionPushSet } from './phone-action.push-set';
+import { phoneActionPushTest } from './phone-action.push-test';
 import { phoneActionRedeem } from './phone-action.redeem';
 import { phoneActionRemove } from './phone-action.remove';
 import { phoneActionSetOn } from './phone-action.set-on';
@@ -24,6 +25,7 @@ export function makePhoneService(deps: PhoneTypes.PhoneServiceDeps) {
     problem: read ? null : `Miolo could not read its list of phones (kept as ${PHONE_FILE}.unreadable). Connect your phones again.`,
     problemLink: null,
     codes: new Map(),
+    pushTestAfter: new Map(),
   };
 
   const context: PhoneTypes.PhoneContext = { deps, state };
@@ -51,6 +53,7 @@ export function makePhoneService(deps: PhoneTypes.PhoneServiceDeps) {
       redeem: (input: PhoneTypes.PhoneRedeem) => phoneActionRedeem(context, input),
       pushSet: (input: PhoneTypes.PhoneDeviceKey & ContractsTypes.PhonePushInput) => phoneActionPushSet(context, input),
       pushMute: (input: PhoneTypes.PhoneDeviceKey & ContractsTypes.PhonePushMute) => phoneActionPushMute(context, input),
+      pushTest: (target: PhoneTypes.PhonePushTestTarget) => phoneActionPushTest(context, target),
       pushSend: async (notice: PhoneTypes.PhonePushNotice) => phoneActionPushSend(context, notice),
       remove: async (target: ContractsTypes.PhoneDeviceTarget) => {
         phoneActionRemove(context, target);

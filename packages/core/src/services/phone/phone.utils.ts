@@ -1,9 +1,10 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import webpush from 'web-push';
 import { phoneFile, phoneServeStatus } from '../../types/phone.types';
-import { PHONE_CLI_ENV, PHONE_FILE, PHONE_LINK, PHONE_RUN_MS } from './phone.constants';
-import type { PhoneFile, PhoneRun, PhoneServeOwner } from '../../types/phone.types';
+import { PHONE_CLI_ENV, PHONE_FILE, PHONE_LINK, PHONE_PUSH_SUBJECT, PHONE_RUN_MS } from './phone.constants';
+import type * as PhoneTypes from '../../types/phone.types';
 import type { z } from 'zod';
 
 export function phoneCli(): string | null {
@@ -20,7 +21,7 @@ export function phoneCli(): string | null {
   return existsSync(installed) ? installed : null;
 }
 
-export async function phoneRun(cli: string, args: string[]): Promise<PhoneRun> {
+export async function phoneRun(cli: string, args: string[]): Promise<PhoneTypes.PhoneRun> {
   const child = Bun.spawn([cli, ...args], {
     env: { ...process.env, [PHONE_CLI_ENV]: '1' },
     stdout: 'pipe',
@@ -69,7 +70,7 @@ export function phoneParse<Schema extends z.ZodType>(schema: Schema, text: strin
   }
 }
 
-export function phoneRead(dataDir: string): PhoneFile | null {
+export function phoneRead(dataDir: string): PhoneTypes.PhoneFile | null {
   const path = join(dataDir, PHONE_FILE);
 
   if (!existsSync(path)) {
@@ -85,14 +86,14 @@ export function phoneRead(dataDir: string): PhoneFile | null {
   return parsed;
 }
 
-export function phoneWrite(dataDir: string, file: PhoneFile): void {
+export function phoneWrite(dataDir: string, file: PhoneTypes.PhoneFile): void {
   const path = join(dataDir, PHONE_FILE);
 
   writeFileSync(`${path}.tmp`, `${JSON.stringify(file, null, 2)}\n`);
   renameSync(`${path}.tmp`, path);
 }
 
-export async function phoneServeOwners(cli: string, ours: string[]): Promise<((port: number) => PhoneServeOwner) | null> {
+export async function phoneServeOwners(cli: string, ours: string[]): Promise<((port: number) => PhoneTypes.PhoneServeOwner) | null> {
   const run = await phoneRun(cli, ['serve', 'status', '--json']);
   const parsed = run.isOk ? phoneParse(phoneServeStatus, run.out.trim() || '{}') : null;
 
@@ -140,4 +141,51 @@ export function phoneDeviceName(userAgent: string | null): string {
   }
 
   return userAgent?.includes('Android') ? 'Android phone' : 'Browser';
+}
+
+export async function phonePushDeliver(
+  { state }: PhoneTypes.PhoneContext,
+  { subscription, payload, ttl, timeout }: PhoneTypes.PhonePushDelivery,
+): Promise<'accepted' | 'gone' | 'failed'> {
+  const { vapid } = state.file;
+
+  if (!vapid) {
+    return 'failed';
+  }
+
+  const options: webpush.RequestOptions = {
+    TTL: ttl,
+    vapidDetails: { subject: PHONE_PUSH_SUBJECT, publicKey: vapid.publicKey, privateKey: vapid.privateKey },
+  };
+
+  if (timeout !== undefined) {
+    options.timeout = timeout;
+  }
+
+  try {
+    await webpush.sendNotification(subscription, payload, options);
+
+    return 'accepted';
+  } catch (error) {
+    const status = error instanceof webpush.WebPushError ? error.statusCode : 0;
+
+    return status === 404 || status === 410 ? 'gone' : 'failed';
+  }
+}
+
+export function phonePushClearGone({ deps, state }: PhoneTypes.PhoneContext, { devices: gone }: { devices: PhoneTypes.PhoneStoredDevice[] }): void {
+  if (gone.length === 0) {
+    return;
+  }
+
+  const expired = new Map(gone.map((device) => [device.deviceId, device.push]));
+
+  const devices = state.file.devices.map((device) => (
+    device.push !== null && expired.get(device.deviceId) === device.push ? { ...device, push: null } : device
+  ));
+
+  if (devices.some((device, index) => device !== state.file.devices[index])) {
+    state.file = { ...state.file, devices };
+    phoneWrite(deps.dataDir, state.file);
+  }
 }

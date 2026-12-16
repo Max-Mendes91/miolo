@@ -87,6 +87,7 @@ export interface ServicePushNotice {
   url: string;
   tag: string;
   bot: string | null;
+  faceIndex?: number;
 }
 
 export interface ServicePushParams {
