@@ -87,7 +87,9 @@ export function ChatComposer(props: ChatComposerProps) {
     onCommand?.(suggestion.command, '');
   };
 
-  const waitHint = isBusy ? 'Send: it waits until the bot is free (Enter)' : 'Send (Enter)';
+  const isTouch = matchMedia('(pointer: coarse)').matches;
+  const [enterKeyHint, sendShortcut] = isTouch ? ['enter', ''] as const : [undefined, ' (Enter)'] as const;
+  const waitHint = (isBusy ? 'Send: it waits until the bot is free' : 'Send') + sendShortcut;
   const sendHint = isStop ? 'Stop (Esc)' : waitHint;
 
   const size = (node: HTMLTextAreaElement) => {
@@ -307,6 +309,7 @@ export function ChatComposer(props: ChatComposerProps) {
             aria-label="Message"
             className={styles.field}
             disabled={isOff || isCompacting}
+            enterKeyHint={enterKeyHint}
             placeholder={chatPlaceholder(isOff, isCompacting)}
             ref={field}
             rows={1}
@@ -344,7 +347,7 @@ export function ChatComposer(props: ChatComposerProps) {
                 return;
               }
 
-              if (event.key !== 'Enter' || event.shiftKey) {
+              if (event.key !== 'Enter' || event.shiftKey || isTouch) {
                 return;
               }
 
