@@ -12,6 +12,7 @@
 .row { display: grid; grid-template-columns: 1fr auto 3.5rem; gap: 4px 8px; align-items: baseline; font-variant-numeric: tabular-nums; }
 .label { color: var(--foreground); }
 .value { color: var(--text-secondary); text-align: right; }
+.value[data-key-usage] { grid-column: 2 / -1; }
 .left { color: var(--text-muted); text-align: right; }
 .bar { grid-column: 1 / -1; height: 4px; overflow: hidden; border-radius: var(--radius-pill); background: var(--control-track); }
 .fill { display: block; height: 100%; border-radius: inherit; background: var(--text-secondary); transition: width var(--duration-fast) var(--ease-standard); }

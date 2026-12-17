@@ -85,8 +85,15 @@ const providerOpenRouterKey = z.object({
     limit: providerBalanceAmount,
     limit_remaining: providerBalanceAmount,
     usage: providerBalanceAmount,
+    usage_monthly: providerBalanceAmount,
   }),
-}).transform(({ data }) => ({ remaining: data.limit_remaining, limit: data.limit, used: data.usage, currency: 'USD' }));
+}).transform(({ data }) => ({
+  remaining: data.limit_remaining,
+  limit: data.limit,
+  used: data.usage,
+  usedMonthly: data.usage_monthly,
+  currency: 'USD',
+}));
 
 const providerDeepSeekBalance = z.object({
   balance_infos: z.array(z.object({ currency: z.string(), total_balance: providerBalanceAmount })).min(1),

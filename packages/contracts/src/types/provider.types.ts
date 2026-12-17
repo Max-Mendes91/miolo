@@ -113,6 +113,7 @@ export const providerLimits = z.object({
     remaining: z.number().nullable(),
     limit: z.number().nullable(),
     used: z.number().nullable(),
+    usedMonthly: z.number().nullable().optional(),
     currency: z.string(),
   }).nullable(),
 });
