@@ -1,7 +1,7 @@
 import { ATTACHMENT_FOLDER, ATTACHMENT_RECORD } from '@miolo/agents';
 import { MEDIA, mediaFile, mediaRecord } from '@miolo/contracts';
 import { Errors } from '@miolo/errors';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { instanceBotDir } from '../instance/instance.utils';
 import type * as MediaTypes from '../../types/media.types';
@@ -73,4 +73,9 @@ export function mediaFind(deps: MediaTypes.MediaServiceDeps, instanceId: string,
   }
 
   return found;
+}
+
+export function mediaRemoveFound({ folder, record }: MediaTypes.MediaFound): void {
+  rmSync(folder, { recursive: true, force: true });
+  rmSync(record, { force: true });
 }

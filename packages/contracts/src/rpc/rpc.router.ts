@@ -69,7 +69,7 @@ import { browserAnswer, browserChangeResult, browserJob } from '../types/browser
 import { cardData, cardFrame, cardRunInput, cardRunResult } from '../types/card.types';
 import { instanceAddInput, instanceChangeResult, instanceColourInput, instanceEnableInput, instanceExportInput, instanceExportResult, instanceFolderInput, instanceImportInput, instanceList, instancePeekInput, instancePlaceInput, instanceRefreshInput, instanceRenameInput, instanceSummary, instanceTarget, instanceTintInput } from '../types/instance.types';
 import { judgeInput, judgeRules, judgeSaveResult, judgeState } from '../types/judge.types';
-import { mediaChangeResult, mediaData, mediaList, mediaSaved, mediaTarget } from '../types/media.types';
+import { mediaChangeResult, mediaData, mediaList, mediaManyResult, mediaManyTarget, mediaSaved, mediaTarget } from '../types/media.types';
 import { memoryChangeResult, memoryGiveBackInput, memoryList, memoryRemoveInput, memorySaveInput, memoryTarget } from '../types/memory.types';
 import { moduleChangeResult, moduleExampleInput, moduleFolderInput, moduleInstallInput, moduleInstallResult, moduleList, moduleLogs, moduleLogsInput, moduleLookRequest, moduleLookResultInput, moduleReloadResult, moduleStatus, moduleTarget, moduleUpdateCheckResult, moduleViews } from '../types/module.types';
 import { note, noteChangeResult, noteImage, noteImageInput, noteList, noteListInput, notePinInput, noteSaveInput, noteTarget } from '../types/note.types';
@@ -225,6 +225,7 @@ export const contract = {
     list: ocFind.input(instanceTarget).output(mediaList),
     read: ocFind.input(mediaTarget).output(mediaData),
     remove: ocWrite.input(mediaTarget).output(mediaChangeResult),
+    removeMany: ocWrite.input(mediaManyTarget).output(mediaManyResult),
     save: ocWrite.input(mediaTarget).output(mediaSaved),
   },
   brain: {

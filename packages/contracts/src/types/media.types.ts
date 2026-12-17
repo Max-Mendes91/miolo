@@ -25,6 +25,9 @@ export const mediaList = z.array(mediaFile);
 
 export const mediaTarget = instanceTarget.extend({ fileId: z.uuid() });
 
+export const mediaManyTarget = instanceTarget.extend({ fileIds: z.array(z.uuid()).min(1) });
+export const mediaManyResult = z.object({ failedIds: z.array(z.uuid()) });
+
 export const mediaData = mediaFile.extend({ data: z.string() });
 
 export const mediaChangeResult = z.void();
@@ -34,5 +37,6 @@ export const mediaSaved = z.object({ path: z.string() });
 export type MediaRecord = z.infer<typeof mediaRecord>;
 export type MediaFile = z.infer<typeof mediaFile>;
 export type MediaTarget = z.infer<typeof mediaTarget>;
+export type MediaManyTarget = z.infer<typeof mediaManyTarget>;
 export type MediaData = z.infer<typeof mediaData>;
 export type MediaSaved = z.infer<typeof mediaSaved>;
